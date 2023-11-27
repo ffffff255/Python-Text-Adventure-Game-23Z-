@@ -1,0 +1,27 @@
+class Room:
+    def __init__(
+        self, name: str, introduction: str, description: str, returnal: str
+    ) -> None:
+        self._name = name
+        self._introduction = introduction
+        self._description = description
+        self._returnal = returnal
+        self._explored = False
+
+    def name(self) -> str:
+        return self._name
+
+    def introduction(self) -> str:
+        return self._introduction
+
+    def description(self) -> str:
+        return self._description
+
+    def mark_as_explored(self) -> None:
+        self._explored = True
+
+    def is_explored(self) -> bool:
+        return self._explored
+
+    def returnal(self) -> str:
+        return self._returnal
