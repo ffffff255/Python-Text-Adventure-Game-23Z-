@@ -4,9 +4,7 @@ def move() -> None:  # placeholder
 
     direction = input("Where would you like to go?\n")
     if direction in rooms.room_set:
-        rooms.room_set[game.current_room_name] = rooms.room_set[
-            game.current_room_name
-        ].mark_as_explored()
+        rooms.room_set[game.current_room_name].mark_as_explored()
         game.current_room_name = direction
         if rooms.room_set[game.current_room_name].is_explored():
             print(rooms.room_set[game.current_room_name].introduction())
