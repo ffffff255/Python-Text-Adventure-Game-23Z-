@@ -3,7 +3,7 @@ from classes import Room
 dungeon_cell = Room(
     "dungeon cell",
     """
-You wake up in a cold, dark room. A thin beam of moonlight shines through
+You wake up in a cold, [dark room]. A thin beam of moonlight shines through
 a tiny, barred window, giving you just enough light to see anything.
 """,
     """
@@ -31,6 +31,7 @@ You return to the long [corridor].
 )
 
 room_set = {
+    "dark room": dungeon_cell,
     "dungeon cell": dungeon_cell,
     "corridor": corridor,
 }

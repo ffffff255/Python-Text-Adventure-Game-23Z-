@@ -1,4 +1,4 @@
-def move() -> None:  # placeholder
+def move() -> None:
     import game
     import rooms
 
@@ -7,9 +7,9 @@ def move() -> None:  # placeholder
         rooms.room_set[game.current_room_name].mark_as_explored()
         game.current_room_name = direction
         if rooms.room_set[game.current_room_name].is_explored():
-            print(rooms.room_set[game.current_room_name].introduction())
-        else:
             print(rooms.room_set[game.current_room_name].returnal())
+        else:
+            print(rooms.room_set[game.current_room_name].introduction())
     else:
         print("This location does not exist!\n")
 
