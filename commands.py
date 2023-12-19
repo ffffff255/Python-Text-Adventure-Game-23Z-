@@ -4,12 +4,16 @@ def move() -> None:
 
     direction = input("Where would you like to go?\n")
     if direction in rooms.room_set:
-        rooms.room_set[game.current_room_name].mark_as_explored()
+        current_room = rooms.room_set[game.current_room_name]
+        current_room.mark_as_explored()
         game.current_room_name = direction
-        if rooms.room_set[game.current_room_name].is_explored():
-            print(rooms.room_set[game.current_room_name].returnal())
+        current_room = rooms.room_set[game.current_room_name]
+        if current_room.is_explored():
+            print(current_room.returnal())
         else:
-            print(rooms.room_set[game.current_room_name].introduction())
+            print(current_room.introduction())
+        if current_room.has_enemies():
+            pass  # tu będzie kod odpowiadający za start walki
     else:
         print("This location does not exist!\n")
 
