@@ -2,9 +2,6 @@ import rooms
 import commands
 from classes import Player
 
-current_room_name = "dungeon cell"
-player = Player()
-
 
 def wrong_command() -> None:
     print(
@@ -12,9 +9,14 @@ def wrong_command() -> None:
     )
 
 
+current_room_name = "dungeon cell"
+current_room = rooms.room_set[current_room_name]
+player = Player()
+
+
 def main() -> None:
     print(rooms.room_set[current_room_name].introduction)
-    while True:
+    while player.is_alive:
         player_command = input("wdyd?\n")
         if player_command == "exit the game":
             return None

@@ -1,4 +1,4 @@
-from classes import Room, Connection
+from classes import Room, Connection, Container, Item
 
 dungeon_cell = Room(
     "dungeon cell",
@@ -16,6 +16,10 @@ and a pair of [handcuffs] in the corner.
 You return to the cold, dark dungeon cell.
 """,
     {"door": Connection("corridor")},
+    {"bed": Container("bed", [Item("cell door key")], """
+You found a key under the bed.
+Perhaps you can escape with it?
+""")}
 )
 corridor = Room(
     "corridor",
@@ -25,9 +29,9 @@ All you see is a long, dark corridor.
 """,
     """
 The corridor is empty. It seems that there have been other cells
-on the left side of it, but they've collapsed
+on the left side of it, but they've completely collapsed
 and the rubble is impossible to clear.
-You notice that it splits into two directions: [forward] and [right].
+The corridor leads into two directions: [forward] and [right].
 You may also go back into your cell, through the [door].
 """,
     """
