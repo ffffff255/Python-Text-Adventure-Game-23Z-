@@ -1,7 +1,9 @@
-from rooms import room_set
-from commands import command_set
+import rooms
+import commands
+from classes import Player
 
 current_room_name = "dungeon cell"
+player = Player()
 
 
 def wrong_command() -> None:
@@ -11,12 +13,12 @@ def wrong_command() -> None:
 
 
 def main() -> None:
-    print(room_set[current_room_name].introduction())
+    print(rooms.room_set[current_room_name].introduction)
     while True:
         player_command = input("wdyd?\n")
         if player_command == "exit the game":
             return None
-        command_set.get(player_command, wrong_command)()
+        commands.command_set.get(player_command, wrong_command)()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-from classes import Room
+from classes import Room, Connection
 
 dungeon_cell = Room(
     "dungeon cell",
@@ -15,7 +15,7 @@ and a pair of [handcuffs] in the corner.
     """
 You return to the cold, dark dungeon cell.
 """,
-    {"door": "corridor"},
+    {"door": Connection("corridor")},
 )
 corridor = Room(
     "corridor",
@@ -33,7 +33,11 @@ You may also go back into your cell, through the [door].
     """
 You return to the long corridor.
 """,
-    {"door": "dungeon cell", "right": "armoury", "forward": "guard room"},
+    {
+        "door": Connection("dungeon cell"),
+        "right": Connection("armoury"),
+        "forward": Connection("guard room"),
+    },
 )
 armoury = Room(
     "armoury",
@@ -53,7 +57,7 @@ There are no [door]s except the one through which you came in here.
 You return to the armoury.
 The goblin's corpse is rotting on the ground.
 """,
-    {"door": "corridor"},
+    {"door": Connection("corridor")},
 )
 guard_room = Room(
     "guard room",
@@ -73,7 +77,7 @@ You can also return to the [corridor].
     """
 You return to the warm guard room.
 """,
-    {"corridor": "corridor"},
+    {"corridor": Connection("corridor")},
 )
 
 room_set = {

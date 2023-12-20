@@ -1,21 +1,26 @@
-def move() -> None:
-    import game
-    import rooms
+import rooms
+import game
 
+
+def move() -> None:
+    current_room = rooms.room_set[game.current_room_name]
     direction = input("Where would you like to go?\n")
-    if direction in rooms.room_set:
-        current_room = rooms.room_set[game.current_room_name]
-        current_room.mark_as_explored()
-        game.current_room_name = direction
-        current_room = rooms.room_set[game.current_room_name]
-        if current_room.is_explored():
-            print(current_room.returnal())
+    if direction in current_room.connection_names:
+        connection = current_room.connections[direction]
+        if not connection.req_item or connection.req_item in game.player.inv:
+            current_room.mark_as_explored()
+            game.current_room_name = connection.next_room
+            current_room = rooms.room_set[game.current_room_name]
+            if current_room.is_explored:
+                print(current_room.returnal)
+            else:
+                print(current_room.introduction)
+            if current_room.has_enemies:
+                pass  # tu będzie kod odpowiadający za start walki
         else:
-            print(current_room.introduction())
-        if current_room.has_enemies():
-            pass  # tu będzie kod odpowiadający za start walki
+            print(connection.no_req_item_msg)
     else:
-        print("This location does not exist!\n")
+        print("Invalid direction!\n")
 
 
 def attack() -> None:  # placeholder
@@ -24,10 +29,7 @@ def attack() -> None:  # placeholder
 
 
 def look_around() -> None:
-    from game import current_room_name
-    from rooms import room_set
-
-    print(room_set[current_room_name].description())
+    print(rooms.room_set[game.current_room_name].description)
 
 
 def pick_up() -> None:  # placeholder
