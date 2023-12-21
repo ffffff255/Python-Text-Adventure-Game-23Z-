@@ -1,4 +1,12 @@
-from classes import Room, Connection, Container, Item
+from classes import (
+    Room,
+    Connection,
+    Container,
+    Interaction,
+    Item,
+    Weapon,
+    Armour,
+)
 
 dungeon_cell = Room(
     "dungeon cell",
@@ -9,17 +17,39 @@ a tiny, barred window, giving you just enough light to see anything.
     """
 The room is most likely a dungeon cell. There is:
 a [bed], which you woke up on,
-a rusty, metal [door] in front of you,
-and a pair of [handcuffs] in the corner.
-""",
+and a rusty, metal [door] in front of you.""",
     """
 You return to the cold, dark dungeon cell.
 """,
     {"door": Connection("corridor")},
-    {"bed": Container("bed", [Item("cell door key")], """
+    {
+        "bed": Container(
+            "bed",
+            [Item("cell door key")],
+            """
 You found a key under the bed.
 Perhaps you can escape with it?
-""")}
+""",
+        )
+    },
+    {
+        "bed": Interaction(
+            Weapon("bed leg", 6),
+            """
+You broke one of the bed's legs and took it.
+""",
+            """
+The bed has no more legs.
+""",
+            4,
+        )
+    },
+    {
+        "thing": Item("thing", "a weird floating thing"),  # TESTING PLACEHOLDER, REMOVE LATER
+        "handcuffs": Armour(
+            "handcuffs", 1, "a pair of [handcuffs] in the corner"
+        )
+    },
 )
 corridor = Room(
     "corridor",
@@ -90,8 +120,3 @@ room_set = {
     "armoury": armoury,
     "guard room": guard_room,
 }
-
-
-# Można stworzyć klasę Connection, która brałaby nazwę przejścia,
-# nazwę pomieszczenia, do którego prowadzi,
-# oraz opcjonalnie przedmiot wymagany do przejścia

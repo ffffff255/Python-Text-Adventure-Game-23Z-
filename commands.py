@@ -2,9 +2,6 @@ import rooms
 import game
 
 
-DEFAULT_NO_REQ_ITEM_MSG = "\nYou don't have the required item!\n"
-
-
 def move() -> None:
     direction = input("Where would you like to go?\n")
     if direction in game.current_room.connection_names:
@@ -12,17 +9,11 @@ def move() -> None:
         if not connection.req_item or connection.req_item in game.player.inv:
             game.current_room.mark_as_explored()
             game.current_room = rooms.room_set[connection.next_room]
-            if game.current_room.is_explored:
-                print(game.current_room.returnal)
-            else:
-                print(game.current_room.introduction)
-            if game.current_room.has_enemies:
+            game.current_room.print_entry_msg()
+            if game.current_room.enemies:
                 pass  # tu będzie kod odpowiadający za start walki
         else:
-            if connection.no_req_item_msg:
-                print(connection.no_req_item_msg)
-            else:
-                print(DEFAULT_NO_REQ_ITEM_MSG)
+            connection.print_no_req_item_msg()
     else:
         print("\nInvalid direction!\n")
 
@@ -33,7 +24,7 @@ def attack() -> None:  # placeholder
 
 
 def look_around() -> None:
-    print(game.current_room.description)
+    game.current_room.print_description()
 
 
 def pick_up() -> None:  # placeholder
@@ -41,22 +32,12 @@ def pick_up() -> None:  # placeholder
     print(f"ok u picked up {item}")
 
 
-def print_default_search_msg(container) -> None:
-    print(f"\nIn the {container.name} you find:")
-    for item in container.contents:
-        print(f"- {item.name}")
-    print()
-
-
 def search() -> None:
     container_name = input("What would you like to search?\n")
     if container_name in game.current_room.container_names:
         container = game.current_room.containers[container_name]
         if container.contents:
-            if container.search_msg:
-                print(container.search_msg)
-            else:
-                print_default_search_msg(container)
+            container.print_search_msg()
             for item in container.contents:
                 game.player.add_to_inv(item)
             container.empty()
@@ -70,8 +51,14 @@ def interact() -> None:
     interact_name = input("What would you like to interact with?\n")
     if interact_name in game.current_room.interactable_names:
         interaction = game.current_room.interactables[interact_name]
-        if interaction.is_allowed:
-    print(f"ok u interacted with {thing}")
+        if interaction.is_undepleted:
+            interaction.print_interact_msg()
+            game.player.add_to_inv(interaction.reward)
+            interaction.use()
+        else:
+            interaction.print_depleted_msg()
+    else:
+        print("\nInvalid target!\n")
 
 
 def use_item() -> None:  # placeholder

@@ -15,7 +15,7 @@ player = Player()
 
 
 def main() -> None:
-    print(rooms.room_set[current_room_name].introduction)
+    current_room.print_entry_msg()
     while player.is_alive:
         player_command = input("wdyd?\n")
         if player_command == "exit the game":

@@ -8,13 +8,20 @@ class NamedObject:
 
 
 class Item(NamedObject):
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, room_desc: str = None) -> None:
         super().__init__(name)
+        self._room_desc = room_desc
+
+    @property
+    def room_desc(self) -> str:
+        return self._room_desc
 
 
 class Weapon(Item):
-    def __init__(self, name: str, attack_power: int) -> None:
-        super().__init__(name)
+    def __init__(
+        self, name: str, attack_power: int, room_desc: str = None
+    ) -> None:
+        super().__init__(name, room_desc)
         self._atk = attack_power
 
     @property
@@ -23,8 +30,8 @@ class Weapon(Item):
 
 
 class Armour(Item):
-    def __init__(self, name: str, defence: int) -> None:
-        super().__init__(name)
+    def __init__(self, name: str, defence: int, room_desc: str = None) -> None:
+        super().__init__(name, room_desc)
         self._defence = defence
 
     @property
@@ -33,7 +40,13 @@ class Armour(Item):
 
 
 class MayRequireItem:
-    def __init__(self, req_item: Item = None, no_req_item_msg: str = None):
+    DEFAULT_NO_REQ_ITEM_MSG = "\nYou don't have the required item!\n"
+
+    def __init__(
+        self,
+        req_item: Item = None,
+        no_req_item_msg: str = DEFAULT_NO_REQ_ITEM_MSG,
+    ) -> None:
         self._req_item = req_item
         self._no_req_item_msg = no_req_item_msg
 
@@ -41,9 +54,8 @@ class MayRequireItem:
     def req_item(self) -> Item:
         return self._req_item
 
-    @property
-    def no_req_item_msg(self) -> str:
-        return self._no_req_item_msg
+    def print_no_req_item_msg(self) -> None:
+        print(self._no_req_item_msg)
 
 
 class Container(NamedObject, MayRequireItem):
@@ -55,8 +67,6 @@ class Container(NamedObject, MayRequireItem):
         req_item: Item = None,
         no_req_item_msg: str = None,
     ) -> None:
-        # the search message is None by default
-        # to allow using the default search message instead
         NamedObject.__init__(self, name)
         MayRequireItem.__init__(self, req_item, no_req_item_msg)
         self._contents = contents if contents else []
@@ -66,63 +76,69 @@ class Container(NamedObject, MayRequireItem):
     def contents(self) -> list:
         return self._contents
 
-    @property
-    def search_msg(self) -> str:
-        return self._search_msg
+    def print_search_msg(self) -> None:
+        if self._search_msg:
+            print(self._search_msg)
+        else:
+            print(f"\nIn the {self._name} you find:")
+            for item in self._contents:
+                print(f"- {item.name}")
+            print()
 
     def empty(self) -> None:
         self._contents = []
 
 
-class Interaction:
+class Interaction(MayRequireItem):
     def __init__(
-        self, reward: Item, allowed_n: int = 1, req_item: Item = None
-    ) -> None:
+        self,
+        reward: Item,
+        interact_msg: str,
+        depleted_msg: str,
+        n_uses: int = 1,
+        req_item: Item = None,
+        no_req_item_msg: str = None,
+    ):
+        super().__init__(req_item, no_req_item_msg)
         self._reward = reward
-        self._allowed_n = allowed_n
-        self._req_item = req_item
+        self._n_uses = n_uses
+        self._interact_msg = interact_msg
+        self._depleted_msg = depleted_msg
 
     @property
     def reward(self) -> Item:
         return self._reward
 
     @property
-    def req_item(self) -> Item:
-        return self._req_item
-
-    @property
-    def is_allowed(self) -> bool:
-        return self._allowed_n > 0
+    def is_undepleted(self) -> bool:
+        return self._n_uses > 0
 
     def use(self) -> None:
-        self._allowed_n -= 1
+        self._n_uses -= 1
+
+    def print_interact_msg(self) -> None:
+        print(self._interact_msg)
+
+    def print_depleted_msg(self) -> None:
+        print(self._depleted_msg)
 
 
-class Connection:
+class Connection(MayRequireItem):
     def __init__(
         self,
         next_room: str,
         req_item: Item = None,
         no_req_item_msg: str = None,
     ) -> None:
+        super().__init__(req_item, no_req_item_msg)
         self._next_room = next_room
-        self._req_item = req_item
-        self._no_req_item_msg = no_req_item_msg
 
     @property
     def next_room(self) -> str:
         return self._next_room
 
-    @property
-    def req_item(self) -> list:
-        return self._req_item
 
-    @property
-    def no_req_item_msg(self) -> str:
-        return self._no_req_item_msg
-
-
-class Room:
+class Room(NamedObject):
     def __init__(
         self,
         name: str,
@@ -132,45 +148,51 @@ class Room:
         connections: dict,
         containers: dict = None,
         interactables: dict = None,
+        items: dict = None,
         enemies: dict = None,
         explored: bool = None,
     ) -> None:
-        self._name = name
+        super().__init__(name)
         self._introduction = introduction
         self._description = description
         self._returnal = returnal
         self._connections = connections
         self._containers = containers if containers else {}
         self._interactables = interactables if interactables else {}
+        self._items = items if items else {}
         self._enemies = enemies if enemies else {}
         self._explored = explored if explored else False
 
-    @property
-    def name(self) -> str:
-        return self._name
+    def print_entry_msg(self) -> None:
+        if self._explored:
+            print(self._returnal)
+        else:
+            print(self._introduction)
 
     @property
-    def introduction(self) -> str:
-        return self._introduction
+    def item_list(self) -> list:
+        return [item for item in self._items.values()]
 
     @property
-    def description(self) -> str:
-        return self._description
+    def item_descriptions(self) -> str:
+        if self._items:
+            desc_intro = "There are some items in the room:\n"
+            item_descs = [item.room_desc for item in self.item_list]
+            item_descs[0] = item_descs[0].capitalize()
+            return desc_intro + ",\n".join(item_descs) + ".\n"
+        else:
+            return "There are no items in the room.\n"
+
+    def print_description(self) -> None:
+        print(self._description)
+        print(self.item_descriptions)
 
     def mark_as_explored(self) -> None:
         self._explored = True
 
     @property
-    def is_explored(self) -> bool:
-        return self._explored
-
-    @property
-    def returnal(self) -> str:
-        return self._returnal
-
-    @property
-    def has_enemies(self) -> bool:
-        return bool(self._enemies)
+    def enemies(self) -> dict:
+        return self._enemies
 
     @property
     def connections(self) -> dict:
@@ -204,7 +226,7 @@ class Player:
         self,
         hp: int = MAX_HP,
         inv: list = None,
-        weapon: Weapon = Weapon("unarmed", 1),
+        weapon: Weapon = Weapon("unarmed", 5),
         armour: Armour = Armour("unarmoured", 0),
     ) -> None:
         self._hp = hp
