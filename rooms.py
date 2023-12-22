@@ -45,10 +45,9 @@ The bed has no more legs.
         )
     },
     {
-        "thing": Item("thing", "a weird floating thing"),  # TESTING PLACEHOLDER, REMOVE LATER
         "handcuffs": Armour(
             "handcuffs", 1, "a pair of [handcuffs] in the corner"
-        )
+        ),
     },
 )
 corridor = Room(

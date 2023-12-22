@@ -1,5 +1,6 @@
 import rooms
 import game
+from classes import Weapon, Armour
 
 
 def move() -> None:
@@ -28,8 +29,14 @@ def look_around() -> None:
 
 
 def pick_up() -> None:  # placeholder
-    item = input("Which item would you like to pick up?\n")
-    print(f"ok u picked up {item}")
+    item_name = input("Which item would you like to pick up?\n")
+    if item_name in game.current_room.item_names:
+        item = game.current_room.items[item_name]
+        game.player.add_to_inv(item)
+        game.current_room.items.pop(item_name)
+        print(f"\nYou picked up the {item_name}!\n")
+    else:
+        print("\nThere is no such item!\n")
 
 
 def search() -> None:
@@ -69,11 +76,68 @@ def use_item() -> None:  # placeholder
 def show_inventory() -> None:
     if game.player.inv:
         print("\nYour items:")
+        i = 0
         for item in game.player.inv:
-            print(f"- {item.name}")
+            if item.name[0] != "_":
+                if i in {game.player.weapon_index, game.player.armour_index}:
+                    print(item.inv_name + " [Equipped]")
+                else:
+                    print(item.inv_name)
+            i += 1
         print()
     else:
         print("\nYou don't have anything.\n")
+
+
+def equip() -> None:
+    if game.player.inv:
+        item_name = input("Which item would you like to equip?\n")
+        if item_name in game.player.inv_item_names:
+            item_index = game.player.inv_item_names.index(item_name)
+            item = game.player.inv[item_index]
+            match item:
+                case Weapon():
+                    game.player.weapon_index = item_index
+                    print(f"\nYou equipped the {item.name} as a weapon!\n")
+                case Armour():
+                    game.player.armour_index = item_index
+                    print(f"\nYou equipped the {item.name} as armour!\n")
+                case _:
+                    print("\nThe chosen item is not equippable!\n")
+        else:
+            print("\nYou don't have the chosen item!\n")
+    else:
+        print("\nYou don't have anything!\n")
+
+
+def unequip_weapon() -> None:
+    game.player.weapon_index = None
+    print("\nYou unequipped your weapon!\n")
+
+
+def unequip_armour() -> None:
+    game.player.armour_index = None
+    print("\nYou unequipped your armour!\n")
+
+
+def unequip() -> None:
+    has_weapon = game.player.weapon_index is not None
+    has_armour = game.player.armour_index is not None
+    match (has_weapon, has_armour):
+        case (False, False):
+            print("\nYou don't have anything equipped!\n")
+        case (True, False):
+            unequip_weapon()
+        case (False, True):
+            unequip_armour()
+        case (True, True):
+            match input("Unequip weapon or armour?\n"):
+                case "weapon":
+                    unequip_weapon()
+                case "armour":
+                    unequip_armour()
+                case _:
+                    print("\nInvalid input!\n")
 
 
 def help() -> None:
@@ -92,5 +156,7 @@ command_set = {
     "interact": interact,
     "use item": use_item,
     "inventory": show_inventory,
+    "equip": equip,
+    "unequip": unequip,
     "help": help,
 }

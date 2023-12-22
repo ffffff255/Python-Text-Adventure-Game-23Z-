@@ -16,6 +16,10 @@ class Item(NamedObject):
     def room_desc(self) -> str:
         return self._room_desc
 
+    @property
+    def inv_name(self) -> str:
+        return f"- {self._name}"
+
 
 class Weapon(Item):
     def __init__(
@@ -28,6 +32,10 @@ class Weapon(Item):
     def atk(self) -> int:
         return self._atk
 
+    @property
+    def inv_name(self) -> str:
+        return f"- {self._name} (Weapon: {self._atk} ATK)"
+
 
 class Armour(Item):
     def __init__(self, name: str, defence: int, room_desc: str = None) -> None:
@@ -37,6 +45,10 @@ class Armour(Item):
     @property
     def defence(self) -> int:
         return self._defence
+
+    @property
+    def inv_name(self) -> str:
+        return f"- {self._name} (Armour: {self._defence} DEF)"
 
 
 class MayRequireItem:
@@ -170,6 +182,14 @@ class Room(NamedObject):
             print(self._introduction)
 
     @property
+    def items(self) -> dict:
+        return self._items
+
+    @property
+    def item_names(self) -> list:
+        return self._items.keys()
+
+    @property
     def item_list(self) -> list:
         return [item for item in self._items.values()]
 
@@ -226,13 +246,13 @@ class Player:
         self,
         hp: int = MAX_HP,
         inv: list = None,
-        weapon: Weapon = Weapon("unarmed", 5),
-        armour: Armour = Armour("unarmoured", 0),
+        weapon_index: int = None,
+        armour_index: int = None,
     ) -> None:
         self._hp = hp
         self._inv = inv if inv else []
-        self._weapon = weapon
-        self._armour = armour
+        self._weapon_index = weapon_index
+        self._armour_index = armour_index
 
     @property
     def hp(self) -> int:
@@ -246,16 +266,28 @@ class Player:
     def inv(self) -> list:
         return self._inv
 
+    @property
+    def inv_item_names(self) -> list:
+        return [item.name for item in self._inv]
+
     def add_to_inv(self, item: Item) -> None:
         self._inv.append(item)
 
     @property
-    def weapon(self) -> Weapon:
-        return self._weapon
+    def weapon_index(self) -> int:
+        return self._weapon_index
+
+    @weapon_index.setter
+    def weapon_index(self, new_index: int) -> int:
+        self._weapon_index = new_index
 
     @property
-    def armour(self) -> Armour:
-        return self._armour
+    def armour_index(self) -> int:
+        return self._armour_index
+
+    @armour_index.setter
+    def armour_index(self, new_index: int) -> int:
+        self._armour_index = new_index
 
     def take_dmg(self, dmg) -> None:
         dmg_taken = dmg - self._armour.defence
