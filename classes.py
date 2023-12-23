@@ -51,6 +51,36 @@ class Armour(Item):
         return f"- {self._name} (Armour: {self._defence} DEF)"
 
 
+class HealingItem(Item):
+    def __init__(
+        self,
+        name: str,
+        heal_val: int,
+        n_uses: int = 1,
+        room_desc: str = None,
+    ) -> None:
+        super().__init__(name, room_desc)
+        self._heal_val = heal_val
+        self._n_uses = n_uses
+
+    @property
+    def heal_val(self) -> int:
+        return self._heal_val
+
+    @property
+    def is_depleted(self) -> bool:
+        return self._n_uses < 1
+
+    @property
+    def inv_name(self) -> str:
+        str1 = f"- {self._name} (Consumable: +{self._heal_val} HP,"
+        str2 = f" {self._n_uses} use{'s' if self._n_uses > 1 else ''})"
+        return str1 + str2
+
+    def use(self) -> None:
+        self._n_uses -= 1
+
+
 class MayRequireItem:
     DEFAULT_NO_REQ_ITEM_MSG = "\nYou don't have the required item!\n"
 
@@ -94,7 +124,9 @@ class Container(NamedObject, MayRequireItem):
         if self._search_msg:
             return self._search_msg
         else:
-            output_list = [f"\nIn the {self._name} you find:",]
+            output_list = [
+                f"\nIn the {self._name} you find:",
+            ]
             for item in self._contents:
                 output_list.append(f"- {item.name}")
             output_list.append("\n")
@@ -134,7 +166,7 @@ class Interaction(MayRequireItem):
         return self._reward
 
     @property
-    def is_undepleted(self) -> bool:
+    def is_allowed(self) -> bool:
         return self._n_uses > 0
 
     def use(self) -> None:
@@ -319,6 +351,12 @@ class Player:
     @armour_index.setter
     def armour_index(self, new_index: int) -> int:
         self._armour_index = new_index
+
+    def heal(self, heal_val: int = None) -> None:
+        if heal_val:
+            self._hp = min(self._hp + heal_val, self.MAX_HP)
+        else:
+            self._hp = self.MAX_HP
 
     def take_dmg(self, dmg) -> None:
         dmg_taken = dmg - self._armour.defence

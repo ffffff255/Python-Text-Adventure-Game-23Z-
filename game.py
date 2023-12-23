@@ -18,7 +18,7 @@ def main() -> None:
     print(current_room.entry_msg)
     while player.is_alive:
         player_command = input("wdyd?\n")
-        if player_command == "exit the game":
+        if player_command == "exit":
             return
         commands.command_set.get(player_command, wrong_command)()
 

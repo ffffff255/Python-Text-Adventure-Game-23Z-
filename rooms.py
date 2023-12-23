@@ -6,6 +6,7 @@ from classes import (
     Item,
     Weapon,
     Armour,
+    HealingItem,
 )
 
 dungeon_cell = Room(
@@ -48,6 +49,9 @@ The bed has no more legs.
         "handcuffs": Armour(
             "handcuffs", 1, "a pair of [handcuffs] in the corner"
         ),
+        "apple": HealingItem(
+            "apple", 10, room_desc="an [apple] on the bed"
+        )
     },
 )
 corridor = Room(

@@ -1,6 +1,6 @@
 import rooms
 import game
-from classes import Weapon, Armour
+from classes import Weapon, Armour, HealingItem
 
 
 def move() -> None:
@@ -58,7 +58,7 @@ def interact() -> None:
     interact_name = input("What would you like to interact with?\n")
     if interact_name in game.current_room.interactable_names:
         interaction = game.current_room.interactables[interact_name]
-        if interaction.is_undepleted:
+        if interaction.is_allowed:
             print(interaction.interact_msg)
             game.player.add_to_inv(interaction.reward)
             interaction.use()
@@ -69,8 +69,28 @@ def interact() -> None:
 
 
 def use_item() -> None:  # placeholder
-    item = input("Which item would you like to use?\n")
-    print(f"ok u used {item}")
+    if game.player.inv:
+        item_name = input("Which item would you like to use?\n")
+        if item_name in game.player.inv_item_names:
+            item_index = game.player.inv_item_names.index(item_name)
+            item = game.player.inv[item_index]
+            if isinstance(item, HealingItem):
+                prev_hp = game.player.hp
+                game.player.heal(item.heal_val)
+                hp_diff = game.player.hp - prev_hp
+                print(f"\nUsing the {item.name}, you regained {hp_diff} HP!")
+                item.use()
+                if item.is_depleted:
+                    print("No more remaining uses.\n")
+                    game.player.inv.remove(item)
+                else:
+                    print(f"Remaining uses: {item.n_uses}\n")
+            else:
+                print("\nYou cannot use that item!\n")
+        else:
+            print("\nYou don't own the chosen item!\n")
+    else:
+        print("\nYou don't own anything!\n")
 
 
 def show_inventory() -> None:
@@ -144,7 +164,7 @@ def help() -> None:
     print("\nCommand list:")
     for command in command_set:
         print(command)
-    print("exit the game\n")
+    print("exit\n")
 
 
 command_set = {
@@ -154,7 +174,7 @@ command_set = {
     "pick up": pick_up,
     "search": search,
     "interact": interact,
-    "use item": use_item,
+    "use": use_item,
     "inventory": show_inventory,
     "equip": equip,
     "unequip": unequip,
