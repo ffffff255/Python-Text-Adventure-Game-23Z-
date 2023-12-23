@@ -7,6 +7,18 @@ class NamedObject:
         return self._name
 
 
+class LimitedUses:
+    def __init__(self, n_uses: int = 1) -> None:
+        self._n_uses = n_uses
+
+    def use(self) -> None:
+        self._n_uses -= 1
+
+    @property
+    def is_depleted(self) -> bool:
+        return self._n_uses < 1
+
+
 class Item(NamedObject):
     def __init__(self, name: str, room_desc: str = None) -> None:
         super().__init__(name)
@@ -19,6 +31,20 @@ class Item(NamedObject):
     @property
     def inv_name(self) -> str:
         return f"- {self._name}"
+
+
+class KeyItem(Item, LimitedUses):
+    def __init__(
+        self, name: str, n_uses: int = 1, room_desc: str = None
+    ) -> None:
+        Item.__init__(self, name, room_desc)
+        LimitedUses.__init__(self, n_uses)
+
+    @property
+    def inv_name(self) -> str:
+        str1 = f"- {self._name} (Key Item,"
+        str2 = f" {self._n_uses} use{'s' if self._n_uses > 1 else ''})"
+        return str1 + str2
 
 
 class Weapon(Item):
@@ -51,7 +77,7 @@ class Armour(Item):
         return f"- {self._name} (Armour: {self._defence} DEF)"
 
 
-class HealingItem(Item):
+class HealingItem(Item, LimitedUses):
     def __init__(
         self,
         name: str,
@@ -59,17 +85,13 @@ class HealingItem(Item):
         n_uses: int = 1,
         room_desc: str = None,
     ) -> None:
-        super().__init__(name, room_desc)
+        Item.__init__(self, name, room_desc)
+        LimitedUses.__init__(self, n_uses)
         self._heal_val = heal_val
-        self._n_uses = n_uses
 
     @property
     def heal_val(self) -> int:
         return self._heal_val
-
-    @property
-    def is_depleted(self) -> bool:
-        return self._n_uses < 1
 
     @property
     def inv_name(self) -> str:
@@ -77,24 +99,21 @@ class HealingItem(Item):
         str2 = f" {self._n_uses} use{'s' if self._n_uses > 1 else ''})"
         return str1 + str2
 
-    def use(self) -> None:
-        self._n_uses -= 1
-
 
 class MayRequireItem:
     DEFAULT_NO_REQ_ITEM_MSG = "\nYou don't have the required item!\n"
 
     def __init__(
         self,
-        req_item: Item = None,
+        req_item_name: str = None,
         no_req_item_msg: str = DEFAULT_NO_REQ_ITEM_MSG,
     ) -> None:
-        self._req_item = req_item
+        self._req_item_name = req_item_name
         self._no_req_item_msg = no_req_item_msg
 
     @property
-    def req_item(self) -> Item:
-        return self._req_item
+    def req_item_name(self) -> str:
+        return self._req_item_name
 
     @property
     def no_req_item_msg(self) -> str:
@@ -107,11 +126,11 @@ class Container(NamedObject, MayRequireItem):
         name: str,
         contents: list = None,
         search_msg: str = None,
-        req_item: Item = None,
+        req_item_name: str = None,
         no_req_item_msg: str = None,
     ) -> None:
         NamedObject.__init__(self, name)
-        MayRequireItem.__init__(self, req_item, no_req_item_msg)
+        MayRequireItem.__init__(self, req_item_name, no_req_item_msg)
         self._contents = contents if contents else []
         self._search_msg = search_msg
 
@@ -152,10 +171,10 @@ class Interaction(MayRequireItem):
         interact_msg: str,
         depleted_msg: str,
         n_uses: int = 1,
-        req_item: Item = None,
+        req_item_name: str = None,
         no_req_item_msg: str = None,
     ):
-        super().__init__(req_item, no_req_item_msg)
+        super().__init__(req_item_name, no_req_item_msg)
         self._reward = reward
         self._n_uses = n_uses
         self._interact_msg = interact_msg
@@ -191,15 +210,18 @@ class Connection(MayRequireItem):
     def __init__(
         self,
         next_room: str,
-        req_item: Item = None,
+        req_item_name: str = None,
         no_req_item_msg: str = None,
     ) -> None:
-        super().__init__(req_item, no_req_item_msg)
+        super().__init__(req_item_name, no_req_item_msg)
         self._next_room = next_room
 
     @property
     def next_room(self) -> str:
         return self._next_room
+
+    def open(self) -> None:
+        self._req_item_name = None
 
 
 class Room(NamedObject):

@@ -3,20 +3,56 @@ import game
 from classes import Weapon, Armour, HealingItem
 
 
+def move_to_next_room(connection) -> None:
+    game.current_room.mark_as_explored()
+    game.current_room = rooms.room_set[connection.next_room]
+    print(game.current_room.entry_msg)
+    if game.current_room.enemies:
+        pass  # tu będzie kod odpowiadający za start walki
+
+
 def move() -> None:
     direction = input("Where would you like to go?\n")
     if direction in game.current_room.connection_names:
         connection = game.current_room.connections[direction]
-        if not connection.req_item or connection.req_item in game.player.inv:
-            game.current_room.mark_as_explored()
-            game.current_room = rooms.room_set[connection.next_room]
-            print(game.current_room.entry_msg)
-            if game.current_room.enemies:
-                pass  # tu będzie kod odpowiadający za start walki
+        key_item_name = connection.req_item_name
+        if key_item_name:
+            if key_item_name in game.player.inv_item_names:
+                connection.open()
+                item_index = game.player.inv_item_names.index(key_item_name)
+                item = game.player.inv[item_index]
+                item.use()
+                print(f"(Used the {key_item_name}.)")
+                if item.is_depleted:
+                    print("(No more uses left.)")
+                    game.player.inv.remove(item)
+                else:
+                    print(f"(Remaining uses: {item.n_uses})")
+                move_to_next_room(connection)
+            else:
+                print(connection.no_req_item_msg)
         else:
-            print(connection.no_req_item_msg)
+            move_to_next_room(connection)
     else:
         print("\nInvalid direction!\n")
+
+
+# def move() -> None:
+#     direction = input("Where would you like to go?\n")
+#     if direction in game.current_room.connection_names:
+#         connection = game.current_room.connections[direction]
+#         if not connection.req_item or connection.req_item in game.player.inv:
+#             if connection.req_item:
+#                 pass
+#             game.current_room.mark_as_explored()
+#             game.current_room = rooms.room_set[connection.next_room]
+#             print(game.current_room.entry_msg)
+#             if game.current_room.enemies:
+#                 pass  # tu będzie kod odpowiadający za start walki
+#         else:
+#             print(connection.no_req_item_msg)
+#     else:
+#         print("\nInvalid direction!\n")
 
 
 def attack() -> None:  # placeholder
@@ -81,7 +117,7 @@ def use_item() -> None:  # placeholder
                 print(f"\nUsing the {item.name}, you regained {hp_diff} HP!")
                 item.use()
                 if item.is_depleted:
-                    print("No more remaining uses.\n")
+                    print("No more uses left.\n")
                     game.player.inv.remove(item)
                 else:
                     print(f"Remaining uses: {item.n_uses}\n")
@@ -168,15 +204,15 @@ def help() -> None:
 
 
 command_set = {
-    "move": move,
-    "attack": attack,
     "look around": look_around,
     "pick up": pick_up,
     "search": search,
     "interact": interact,
-    "use": use_item,
     "inventory": show_inventory,
     "equip": equip,
     "unequip": unequip,
+    "move": move,
+    "attack": attack,
+    "use": use_item,
     "help": help,
 }

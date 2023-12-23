@@ -3,10 +3,10 @@ from classes import (
     Connection,
     Container,
     Interaction,
-    Item,
     Weapon,
     Armour,
     HealingItem,
+    KeyItem
 )
 
 dungeon_cell = Room(
@@ -22,11 +22,11 @@ and a rusty, metal [door] in front of you.""",
     """
 You return to the cold, dark dungeon cell.
 """,
-    {"door": Connection("corridor")},
+    {"door": Connection("corridor", "cell door key")},
     {
         "bed": Container(
             "bed",
-            [Item("cell door key")],
+            [KeyItem("cell door key")],
             """
 You found a key under the bed.
 Perhaps you can escape with it?
