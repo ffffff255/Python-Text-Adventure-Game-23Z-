@@ -1,0 +1,14 @@
+- implement the combat system, make it more interesting than "pick an enemy to attack"?:
+    - implement the Enemy class
+    - add consumable items (for the "use item" command)
+    - shield items and "brace" command? (probably overkill, so minimal priority)
+- rework the Room/Container/Interaction classes and the "search"/"interact" commands? (use list instead of dict?)
+- implement the game config from file system (probably shouldn't be overwritten by save file)
+- implement the save to / load from file system (manual and optionally-on-exit, singular save file only?)
+- create some tests... (rework certain functions/methods to raise exceptions and/or return required assert values?)
+- add game "title screen" (decide whether to allow configuring it from a file or force "Escape the Dungeon")
+- add item in-inventory-descriptions (during pick-up? maybe also after an "inspect" command?)
+- documentation:
+    - docstrings
+    - final README.md
+
