@@ -61,8 +61,7 @@ The corridor is empty. It seems that there have been other cells
 on the left side of it, but they've completely collapsed
 and the rubble is impossible to clear.
 The corridor leads into two directions: [forward] and [right].
-You may also go back into your cell, through the [door].
-""",
+You may also go back into your cell, through the [door].""",
     """
 You return to the long corridor.
 """,
@@ -84,8 +83,7 @@ The room is an armoury of sorts. It's in total disarray,
 but you notice a [brigandine] hanging on one of the stands
 and a [shortsword] leaning against the wall in a corner.
 You could also search the dead [goblin]'s body.
-There are no [door]s except the one through which you came in here.
-""",
+There are no [door]s except the one through which you came in here.""",
     """
 You return to the armoury.
 The goblin's corpse is rotting on the ground.
@@ -105,8 +103,7 @@ Most of the furniture in here was tossed into the bonfire.
 There is a [chest] in the corner,
 some weird [scrawlings] on one of the walls,
 and a huge, heavy, [metal door].
-You can also return to the [corridor].
-""",
+You can also return to the [corridor].""",
     """
 You return to the warm guard room.
 """,

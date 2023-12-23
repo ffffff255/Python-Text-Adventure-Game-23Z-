@@ -6,8 +6,11 @@
 - implement the game config from file system (probably shouldn't be overwritten by save file)
 - implement the save to / load from file system (manual and optionally-on-exit, singular save file only?)
 - create some tests... (rework certain functions/methods to raise exceptions and/or return required assert values?)
+    - replace print_sth() methods with @property sth() to return string values, handle printing in the command function
 - add game "title screen" (decide whether to allow configuring it from a file or force "Escape the Dungeon")
 - add item in-inventory-descriptions (during pick-up? maybe also after an "inspect" command?)
+- move the inv_name() method to the Item class as user_view_name(), to allow placing hidden items in containers, etc?
+    - probably should return None if name starts with '_', will it work properly with str.join() and other string interactions?
 - documentation:
     - docstrings
     - final README.md

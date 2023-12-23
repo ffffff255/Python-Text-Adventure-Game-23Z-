@@ -66,8 +66,9 @@ class MayRequireItem:
     def req_item(self) -> Item:
         return self._req_item
 
-    def print_no_req_item_msg(self) -> None:
-        print(self._no_req_item_msg)
+    @property
+    def no_req_item_msg(self) -> str:
+        return self._no_req_item_msg
 
 
 class Container(NamedObject, MayRequireItem):
@@ -88,14 +89,25 @@ class Container(NamedObject, MayRequireItem):
     def contents(self) -> list:
         return self._contents
 
-    def print_search_msg(self) -> None:
+    @property
+    def search_msg(self) -> str:
         if self._search_msg:
-            print(self._search_msg)
+            return self._search_msg
         else:
-            print(f"\nIn the {self._name} you find:")
+            output_list = [f"\nIn the {self._name} you find:",]
             for item in self._contents:
-                print(f"- {item.name}")
-            print()
+                output_list.append(f"- {item.name}")
+            output_list.append("\n")
+            return "\n".join(output_list)
+
+    # def print_search_msg(self) -> None:
+    #     if self._search_msg:
+    #         print(self._search_msg)
+    #     else:
+    #         print(f"\nIn the {self._name} you find:")
+    #         for item in self._contents:
+    #             print(f"- {item.name}")
+    #         print()
 
     def empty(self) -> None:
         self._contents = []
@@ -128,11 +140,19 @@ class Interaction(MayRequireItem):
     def use(self) -> None:
         self._n_uses -= 1
 
-    def print_interact_msg(self) -> None:
-        print(self._interact_msg)
+    @property
+    def interact_msg(self) -> str:
+        return self._interact_msg
 
-    def print_depleted_msg(self) -> None:
-        print(self._depleted_msg)
+    # def print_interact_msg(self) -> None:
+    #     print(self._interact_msg)
+
+    @property
+    def depleted_msg(self) -> str:
+        return self._depleted_msg
+
+    # def print_depleted_msg(self) -> None:
+    #     print(self._depleted_msg)
 
 
 class Connection(MayRequireItem):
@@ -175,11 +195,18 @@ class Room(NamedObject):
         self._enemies = enemies if enemies else {}
         self._explored = explored if explored else False
 
-    def print_entry_msg(self) -> None:
+    @property
+    def entry_msg(self) -> str:
         if self._explored:
-            print(self._returnal)
+            return self._returnal
         else:
-            print(self._introduction)
+            return self._introduction
+
+    # def print_entry_msg(self) -> None:
+    #     if self._explored:
+    #         print(self._returnal)
+    #     else:
+    #         print(self._introduction)
 
     @property
     def items(self) -> dict:
@@ -203,9 +230,13 @@ class Room(NamedObject):
         else:
             return "There are no items in the room.\n"
 
-    def print_description(self) -> None:
-        print(self._description)
-        print(self.item_descriptions)
+    @property
+    def total_decription(self) -> str:
+        return "\n".join((self._description, self.item_descriptions))
+
+    # def print_description(self) -> None:
+    #     print(self._description)
+    #     print(self.item_descriptions)
 
     def mark_as_explored(self) -> None:
         self._explored = True
