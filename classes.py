@@ -295,7 +295,7 @@ class Room(NamedObject):
 
     @property
     def item_names(self) -> list:
-        return self._items.keys()
+        return list(self._items.keys())
 
     @property
     def item_list(self) -> list:
@@ -324,7 +324,7 @@ class Room(NamedObject):
 
     @property
     def enemy_names(self) -> list:
-        return self._enemies.keys()
+        return list(self._enemies.keys())
 
     @property
     def connections(self) -> dict:
@@ -332,7 +332,7 @@ class Room(NamedObject):
 
     @property
     def connection_names(self) -> list:
-        return self._connections.keys()
+        return list(self._connections.keys())
 
     @property
     def containers(self) -> dict:
@@ -340,7 +340,7 @@ class Room(NamedObject):
 
     @property
     def container_names(self) -> list:
-        return self._containers.keys()
+        return list(self._containers.keys())
 
     @property
     def interactables(self) -> dict:
@@ -348,7 +348,7 @@ class Room(NamedObject):
 
     @property
     def interactable_names(self) -> list:
-        return self._interactables.keys()
+        return list(self._interactables.keys())
 
 
 class Player:

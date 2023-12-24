@@ -92,10 +92,13 @@ def move() -> None:
 
 
 def attack() -> None:
-    enemy_name = input("Which enemy would you like to attack?\n")
-    while enemy_name not in config.current_room.enemy_names:
-        print("Invalid enemy name!")
+    if len(config.current_room.enemies) == 1:
+        enemy_name = config.current_room.enemy_names[0]
+    else:
         enemy_name = input("Which enemy would you like to attack?\n")
+        while enemy_name not in config.current_room.enemy_names:
+            print("Invalid enemy name!")
+            enemy_name = input("Which enemy would you like to attack?\n")
     enemy = config.current_room.enemies[enemy_name]
     enemy.take_dmg(config.player.atk)
     if enemy.is_dead:

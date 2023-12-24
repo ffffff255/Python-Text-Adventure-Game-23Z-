@@ -100,7 +100,7 @@ You return to the armoury.
 The goblin's corpse is rotting on the ground.
 """,
     {"door": Connection("corridor")},
-    enemies={"goblin": Enemy("goblin", 10, 21)}
+    enemies={"goblin": Enemy("goblin")}
 )
 guard_room = Room(
     "guard room",
