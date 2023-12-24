@@ -87,8 +87,7 @@ armoury = Room(
     """
 You enter a room with mostly empty armour stands and weapon racks.
 There is also a goblin inside the room.
-He notices you, with malicious intent.
-""",
+He notices you, with malicious intent.""",
     """
 The room is an armoury of sorts. It's in total disarray,
 but you notice a [brigandine] hanging on one of the stands
@@ -107,8 +106,7 @@ guard_room = Room(
     """
 You enter a large, mostly empty room with a bonfire in the middle.
 Two orcs are sitting near the bonfire.
-They don't seem very friendly.
-""",
+They don't seem very friendly.""",
     """
 This seems to have been a guard room.
 Most of the furniture in here was tossed into the bonfire.

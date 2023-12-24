@@ -41,6 +41,7 @@ def combat() -> None:
             print(f"Your armour: {config.player.armour}")
         else:
             print(f"You are unarmoured. ({config.player.defence} DEF)")
+        print()
         player_turn = True
         while player_turn:
             player_command = input("Your turn, what do you do?\n")
@@ -52,6 +53,7 @@ def combat() -> None:
         for enemy in config.current_room.enemies.values():
             print(f"The {enemy.name} attacks!")
             config.player.take_dmg(enemy.atk)
+        print()
         round_i += 1
     if not config.current_room.enemies:
         print("You won!")

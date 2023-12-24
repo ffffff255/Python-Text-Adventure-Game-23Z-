@@ -247,7 +247,7 @@ class Enemy(NamedObject):
 
     def take_dmg(self, dmg: int) -> None:
         dmg_taken = dmg - self._defence
-        print(f"The {self._name} took {dmg_taken} damage!")
+        print(f"\nThe {self._name} took {dmg_taken} damage!")
         self._hp -= dmg_taken
         if self._hp < 0:
             print(f"The {self._name} died!")
