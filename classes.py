@@ -1,3 +1,12 @@
+DEFAULT_PLAYER_HP = 20
+DEFAULT_PLAYER_ATK = 5
+DEFAULT_PLAYER_DEF = 0
+
+DEFAULT_ENEMY_HP = 20
+DEFAULT_ENEMY_ATK = 5
+DEFAULT_ENEMY_DEF = 0
+
+
 class NamedObject:
     def __init__(self, name: str) -> None:
         self._name = name
@@ -62,6 +71,9 @@ class Weapon(Item):
     def inv_name(self) -> str:
         return f"- {self._name} (Weapon: {self._atk} ATK)"
 
+    def __str__(self) -> str:
+        return f"{self._name} ({self._atk} ATK)"
+
 
 class Armour(Item):
     def __init__(self, name: str, defence: int, room_desc: str = None) -> None:
@@ -75,6 +87,9 @@ class Armour(Item):
     @property
     def inv_name(self) -> str:
         return f"- {self._name} (Armour: {self._defence} DEF)"
+
+    def __str__(self) -> str:
+        return f"{self._name} ({self._defence} DEF)"
 
 
 class HealingItem(Item, LimitedUses):
@@ -151,15 +166,6 @@ class Container(NamedObject, MayRequireItem):
             output_list.append("\n")
             return "\n".join(output_list)
 
-    # def print_search_msg(self) -> None:
-    #     if self._search_msg:
-    #         print(self._search_msg)
-    #     else:
-    #         print(f"\nIn the {self._name} you find:")
-    #         for item in self._contents:
-    #             print(f"- {item.name}")
-    #         print()
-
     def empty(self) -> None:
         self._contents = []
 
@@ -195,15 +201,9 @@ class Interaction(MayRequireItem):
     def interact_msg(self) -> str:
         return self._interact_msg
 
-    # def print_interact_msg(self) -> None:
-    #     print(self._interact_msg)
-
     @property
     def depleted_msg(self) -> str:
         return self._depleted_msg
-
-    # def print_depleted_msg(self) -> None:
-    #     print(self._depleted_msg)
 
 
 class Connection(MayRequireItem):
@@ -222,6 +222,39 @@ class Connection(MayRequireItem):
 
     def open(self) -> None:
         self._req_item_name = None
+
+
+class Enemy(NamedObject):
+    def __init__(
+        self,
+        name: str,
+        hp: int = DEFAULT_ENEMY_HP,
+        atk: int = DEFAULT_ENEMY_ATK,
+        defence: int = DEFAULT_ENEMY_DEF,
+    ) -> None:
+        super().__init__(name)
+        self._hp = hp
+        self._atk = atk
+        self._defence = defence
+
+    @property
+    def hp(self) -> int:
+        return self._hp
+
+    @property
+    def atk(self) -> int:
+        return self._atk
+
+    def take_dmg(self, dmg: int) -> None:
+        dmg_taken = dmg - self._defence
+        print(f"The {self._name} took {dmg_taken} damage!")
+        self._hp -= dmg_taken
+        if self._hp < 0:
+            print(f"The {self._name} died!")
+
+    @property
+    def is_dead(self) -> bool:
+        return self._hp < 1
 
 
 class Room(NamedObject):
@@ -256,12 +289,6 @@ class Room(NamedObject):
         else:
             return self._introduction
 
-    # def print_entry_msg(self) -> None:
-    #     if self._explored:
-    #         print(self._returnal)
-    #     else:
-    #         print(self._introduction)
-
     @property
     def items(self) -> dict:
         return self._items
@@ -288,16 +315,16 @@ class Room(NamedObject):
     def total_decription(self) -> str:
         return "\n".join((self._description, self.item_descriptions))
 
-    # def print_description(self) -> None:
-    #     print(self._description)
-    #     print(self.item_descriptions)
-
     def mark_as_explored(self) -> None:
         self._explored = True
 
     @property
     def enemies(self) -> dict:
         return self._enemies
+
+    @property
+    def enemy_names(self) -> list:
+        return self._enemies.keys()
 
     @property
     def connections(self) -> dict:
@@ -325,16 +352,15 @@ class Room(NamedObject):
 
 
 class Player:
-    MAX_HP = 100
-
     def __init__(
         self,
-        hp: int = MAX_HP,
+        hp: int = DEFAULT_PLAYER_HP,
         inv: list = None,
         weapon_index: int = None,
         armour_index: int = None,
     ) -> None:
         self._hp = hp
+        self._max_hp = DEFAULT_PLAYER_HP
         self._inv = inv if inv else []
         self._weapon_index = weapon_index
         self._armour_index = armour_index
@@ -342,6 +368,10 @@ class Player:
     @property
     def hp(self) -> int:
         return self._hp
+
+    @property
+    def max_hp(self) -> int:
+        return self._max_hp
 
     @property
     def is_alive(self) -> bool:
@@ -363,8 +393,23 @@ class Player:
         return self._weapon_index
 
     @weapon_index.setter
-    def weapon_index(self, new_index: int) -> int:
+    def weapon_index(self, new_index: int) -> None:
         self._weapon_index = new_index
+
+    @property
+    def has_weapon(self) -> bool:
+        return self._weapon_index is not None
+
+    @property
+    def weapon(self) -> Weapon:
+        return self._inv[self._weapon_index]
+
+    @property
+    def atk(self) -> int:
+        if self.has_weapon:
+            return self.weapon.atk
+        else:
+            return DEFAULT_PLAYER_ATK
 
     @property
     def armour_index(self) -> int:
@@ -374,14 +419,51 @@ class Player:
     def armour_index(self, new_index: int) -> int:
         self._armour_index = new_index
 
+    @property
+    def has_armour(self) -> bool:
+        return self._armour_index is not None
+
+    @property
+    def armour(self) -> Armour:
+        return self._inv[self._armour_index]
+
+    @property
+    def defence(self) -> int:
+        if self.has_armour:
+            return self.armour.defence
+        else:
+            return DEFAULT_PLAYER_DEF
+
+    def remove_from_inv(self, item: Item) -> None:
+        match (self.has_weapon, self.has_armour):
+            case (False, False):
+                self._inv.remove(item)
+            case (True, False):
+                weapon_name = self.weapon.name
+                self._inv.remove(item)
+                self._weapon_index = self.inv_item_names.index(weapon_name)
+            case (False, True):
+                armour_name = self.armour.name
+                self._inv.remove(item)
+                self._armour_index = self.inv_item_names.index(armour_name)
+            case (True, True):
+                weapon_name = self.weapon.name
+                armour_name = self.armour.name
+                self._inv.remove(item)
+                self._weapon_index = self.inv_item_names.index(weapon_name)
+                self._armour_index = self.inv_item_names.index(armour_name)
+
     def heal(self, heal_val: int = None) -> None:
         if heal_val:
-            self._hp = min(self._hp + heal_val, self.MAX_HP)
+            self._hp = min(self._hp + heal_val, self._max_hp)
         else:
-            self._hp = self.MAX_HP
+            self._hp = self._max_hp
 
-    def take_dmg(self, dmg) -> None:
-        dmg_taken = dmg - self._armour.defence
+    def take_dmg(self, dmg: int) -> None:
+        if self.has_armour:
+            dmg_taken = dmg - self.defence
+        else:
+            dmg_taken = dmg
         if dmg_taken < 0:
             dmg_taken = 0
         print(f"You took {dmg_taken} damage!")

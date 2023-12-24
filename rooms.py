@@ -6,7 +6,8 @@ from classes import (
     Weapon,
     Armour,
     HealingItem,
-    KeyItem
+    KeyItem,
+    Enemy
 )
 
 dungeon_cell = Room(
@@ -22,7 +23,15 @@ and a rusty, metal [door] in front of you.""",
     """
 You return to the cold, dark dungeon cell.
 """,
-    {"door": Connection("corridor", "cell door key")},
+    {
+        "door": Connection(
+            "corridor",
+            "cell door key",
+            """
+The door is locked. You don't have a key.
+""",
+        )
+    },
     {
         "bed": Container(
             "bed",
@@ -49,9 +58,7 @@ The bed has no more legs.
         "handcuffs": Armour(
             "handcuffs", 1, "a pair of [handcuffs] in the corner"
         ),
-        "apple": HealingItem(
-            "apple", 10, room_desc="an [apple] on the bed"
-        )
+        "apple": HealingItem("apple", 10, room_desc="an [apple] on the bed"),
     },
 )
 corridor = Room(
@@ -93,6 +100,7 @@ You return to the armoury.
 The goblin's corpse is rotting on the ground.
 """,
     {"door": Connection("corridor")},
+    enemies={"goblin": Enemy("goblin", 10, 21)}
 )
 guard_room = Room(
     "guard room",

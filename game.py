@@ -1,26 +1,12 @@
-import rooms
 import commands
-from classes import Player
-
-
-def wrong_command() -> None:
-    print(
-        "\nThis command does not exist, type 'help' for the list of commands\n"
-    )
-
-
-current_room_name = "dungeon cell"
-current_room = rooms.room_set[current_room_name]
-player = Player()
+import config
 
 
 def main() -> None:
-    print(current_room.entry_msg)
-    while player.is_alive:
-        player_command = input("wdyd?\n")
-        if player_command == "exit":
-            return
-        commands.command_set.get(player_command, wrong_command)()
+    print(config.current_room.entry_msg)
+    while config.player.is_alive and config.game_on:
+        player_command = input("What do you do?\n")
+        commands.COMMANDS.get(player_command, commands.wrong_command)()
 
 
 if __name__ == "__main__":
