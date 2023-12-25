@@ -1,3 +1,4 @@
+"""Main game file."""
 import commands
 import config
 

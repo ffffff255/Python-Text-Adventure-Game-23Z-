@@ -1,3 +1,4 @@
+"""Config file, implemented to properly allow sharing global variables."""
 import rooms
 from classes import Player
 

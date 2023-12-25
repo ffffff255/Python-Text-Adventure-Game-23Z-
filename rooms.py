@@ -44,7 +44,7 @@ Perhaps you can escape with it?
     },
     {
         "bed": Interaction(
-            Weapon("bed leg", 6),
+            Weapon("bed leg", 1.2),
             """
 You broke one of the bed's legs and took it.
 """,
@@ -86,7 +86,7 @@ armoury = Room(
     "armoury",
     """
 You enter a room with mostly empty armour stands and weapon racks.
-There is also a goblin inside the room.
+There is also a [goblin] inside the room.
 He notices you, with malicious intent.""",
     """
 The room is an armoury of sorts. It's in total disarray,

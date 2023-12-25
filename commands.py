@@ -1,3 +1,4 @@
+"""Functions used to execute player commands."""
 import rooms
 import config
 from classes import Weapon, Armour, HealingItem
@@ -34,13 +35,17 @@ def combat() -> None:
         print(f"ROUND {round_i}")
         print(f"Your health: {config.player.hp}/{config.player.max_hp}HP")
         if config.player.has_weapon:
-            print(f"Your weapon: {config.player.weapon}")
+            weapon_str = f"Your weapon: {config.player.weapon.name} "
         else:
-            print(f"You are unarmed. ({config.player.atk} ATK)")
+            weapon_str = "You are unarmed. "
+        atk_str = f"({config.player.atk} ATK)"
+        print(weapon_str + atk_str)
         if config.player.has_armour:
-            print(f"Your armour: {config.player.armour}")
+            armour_str = f"Your armour: {config.player.armour.name} "
         else:
-            print(f"You are unarmoured. ({config.player.defence} DEF)")
+            armour_str = "You are unarmoured. "
+        def_str = f"({config.player.defence} DEF)"
+        print(armour_str + def_str)
         print()
         player_turn = True
         while player_turn:
@@ -61,7 +66,7 @@ def combat() -> None:
 
 def move_to_next_room(connection) -> None:
     config.current_room.mark_as_explored()
-    config.current_room = rooms.room_set[connection.next_room]
+    config.current_room = rooms.room_set[connection.next_room_name]
     print(config.current_room.entry_msg)
     if config.current_room.enemies:
         combat()
@@ -266,6 +271,9 @@ COMBAT_COMMANDS = {
     "attack": attack,
     "inventory": show_inventory,
     "use": use_item,
+    "equip": equip,
+    "unequip": unequip,
     "help": combat_help,
     "exit": exit_the_game,
 }
+COMBAT_MOVES = {"attack, use, equip, unequip"}

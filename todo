@@ -1,12 +1,13 @@
 - implement the combat system, make it more interesting than "pick an enemy to attack"?:
-    - implement the Enemy class
-    - add consumable items (for the "use item" command)
+    + implement the Enemy class
+    + add consumable items (for the "use item" command)
     - shield items and "brace" command? (probably overkill, so minimal priority)
 - rework the Room/Container/Interaction classes and the "search"/"interact" commands? (use list instead of dict?)
 - implement the game config from file system (probably shouldn't be overwritten by save file)
 - implement the save to / load from file system (manual and optionally-on-exit, singular save file only?)
 - create some tests... (rework certain functions/methods to raise exceptions and/or return required assert values?)
-    - replace print_sth() methods with @property sth() to return string values, handle printing in the command function
+    + replace print_sth() methods with @property sth() to return string values, handle printing in the command function
+    - raise errors when player inputs an invalid object name so that they don't lose their turn in combat
 - add game "title screen" (decide whether to allow configuring it from a file or force "Escape the Dungeon")
 - add item in-inventory-descriptions (during pick-up? maybe also after an "inspect" command?)
 - move the inv_name() method to the Item class as user_view_name(), to allow placing hidden items in containers, etc?
