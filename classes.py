@@ -1,5 +1,8 @@
 """The game's object classes."""
 
+import json
+
+
 DEFAULT_PLAYER_HP = 100
 DEFAULT_PLAYER_ATK = 5
 DEFAULT_PLAYER_DEF = 0
@@ -57,6 +60,7 @@ class KeyItem(Item, LimitedUses):
     ) -> None:
         Item.__init__(self, name, room_desc)
         LimitedUses.__init__(self, n_uses)
+        self._type = "KeyItem"
 
     @property
     def inv_name(self) -> str:
@@ -77,6 +81,7 @@ class Weapon(Item):
     ) -> None:
         super().__init__(name, room_desc)
         self._atk_mod = atk_mod
+        self._type = "Weapon"
 
     @property
     def atk_mod(self) -> float:
@@ -98,6 +103,7 @@ class Armour(Item):
     def __init__(self, name: str, defence: int, room_desc: str = None) -> None:
         super().__init__(name, room_desc)
         self._defence = defence
+        self._type = "Armour"
 
     @property
     def defence(self) -> int:
@@ -126,6 +132,7 @@ class HealingItem(Item, LimitedUses):
         Item.__init__(self, name, room_desc)
         LimitedUses.__init__(self, n_uses)
         self._heal_val = heal_val
+        self._type = "HealingItem"
 
     @property
     def heal_val(self) -> int:
@@ -183,6 +190,7 @@ class Container(NamedObject, MayRequireItem):
         MayRequireItem.__init__(self, req_item_name, no_req_item_msg)
         self._contents = contents if contents else []
         self._search_msg = search_msg
+        self._type = "Container"
 
     @property
     def contents(self) -> list:
@@ -226,6 +234,7 @@ class Interaction(MayRequireItem):
         self._n_uses = n_uses
         self._interact_msg = interact_msg
         self._depleted_msg = depleted_msg
+        self._type = "Interaction"
 
     @property
     def reward(self) -> Item:
@@ -265,6 +274,7 @@ class Connection(MayRequireItem):
     ) -> None:
         super().__init__(req_item_name, no_req_item_msg)
         self._next_room_name = next_room_name
+        self._type = "Connection"
 
     @property
     def next_room_name(self) -> str:
@@ -295,6 +305,7 @@ class Enemy(NamedObject):
         self._hp = max_hp
         self._atk = atk
         self._defence = defence
+        self._type = "Enemy"
 
     @property
     def max_hp(self) -> int:
@@ -346,6 +357,7 @@ class Room(NamedObject):
         self._items = items if items else {}
         self._enemies = enemies if enemies else {}
         self._explored = explored if explored else False
+        self._type = "Room"
 
     @property
     def entry_msg(self) -> str:
@@ -443,6 +455,7 @@ class Player:
         self._inv = inv if inv else []
         self._weapon_index = weapon_index
         self._armour_index = armour_index
+        self._type = "Player"
 
     @property
     def hp(self) -> int:
@@ -566,3 +579,36 @@ class Player:
         self._hp -= dmg_taken
         if self._hp < 0:
             print("You died!")
+
+
+class CustomDecoder(json.JSONDecoder):
+    def __init__(self, *args, **kwargs):
+        json.JSONDecoder.__init__(
+            self, object_hook=self.object_hook, *args, **kwargs
+        )
+
+    def object_hook(self, obj):
+        if "_type" not in obj:
+            return obj
+        type = obj["_type"]
+        match type:
+            case "KeyItem":
+                return KeyItem(obj["_name"], obj["_n_uses"], obj["_room_desc"])
+            case "Weapon":
+                return Weapon(obj["_name"], obj["_atk_mod"], obj["_room_desc"])
+            case "Armour":
+                return Armour(obj["_name"], obj["_defence"], obj["_room_desc"])
+            case "HealingItem":
+                pass
+            case "Container":
+                pass
+            case "Interaction":
+                pass
+            case "Connection":
+                pass
+            case "Enemy":
+                pass
+            case "Room":
+                pass
+            case "Player":
+                pass
