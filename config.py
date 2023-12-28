@@ -1,9 +1,20 @@
-"""Config file, implemented to properly allow sharing global variables."""
-import rooms
+"""Config file, implemented to allow proper sharing of global variables."""
+
+import json
+# import rooms
 from classes import Player
 
 
-current_room_name = "dungeon cell"
-current_room = rooms.room_set[current_room_name]
+# current_room_name = "dungeon cell"
+# current_room = rooms.room_set[current_room_name]
+# player = Player()
+# game_on = True
+
+with open("room_config.json") as fh:
+    game_config = json.load(fh)
+    start_room_name = game_config[0]
+    room_set = game_config[1]
+
+current_room = room_set[start_room_name]
 player = Player()
 game_on = True

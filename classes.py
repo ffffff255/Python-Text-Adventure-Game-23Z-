@@ -1,4 +1,5 @@
 """The game's object classes."""
+
 DEFAULT_PLAYER_HP = 100
 DEFAULT_PLAYER_ATK = 5
 DEFAULT_PLAYER_DEF = 0
@@ -19,6 +20,7 @@ class NamedObject:
 
 class LimitedUses:
     """Object that can be used/interacted with n times."""
+
     def __init__(self, n_uses: int = 1) -> None:
         self._n_uses = n_uses
 
@@ -33,23 +35,23 @@ class LimitedUses:
 
 class Item(NamedObject):
     """Object that can be added to the player's inventory."""
+
     def __init__(self, name: str, room_desc: str = None) -> None:
         super().__init__(name)
         self._room_desc = room_desc
 
     @property
     def room_desc(self) -> str:
-        """Description of the item's placement in a room."""
-        return self._room_desc
+        """Description of the item's placement in a room.
 
-    @property
-    def inv_name(self) -> str:
-        """String printed when the player views their inventory."""
-        return f"- {self._name}"
+        Only used if the item is placed loosely in a room.
+        """
+        return self._room_desc
 
 
 class KeyItem(Item, LimitedUses):
-    """Item that may be required for certain interactions."""
+    """Item that may be required by interactions/connections/containers."""
+
     def __init__(
         self, name: str, n_uses: int = 1, room_desc: str = None
     ) -> None:
@@ -58,6 +60,10 @@ class KeyItem(Item, LimitedUses):
 
     @property
     def inv_name(self) -> str:
+        """String printed to represent the item in the player's inventory.
+
+        Displays item name, type and amount of uses.
+        """
         str1 = f"- {self._name} (Key Item,"
         str2 = f" {self._n_uses} use{'s' if self._n_uses > 1 else ''})"
         return str1 + str2
@@ -65,6 +71,7 @@ class KeyItem(Item, LimitedUses):
 
 class Weapon(Item):
     """Item that can be equipped to increase attack power."""
+
     def __init__(
         self, name: str, atk_mod: float, room_desc: str = None
     ) -> None:
@@ -78,11 +85,16 @@ class Weapon(Item):
 
     @property
     def inv_name(self) -> str:
+        """String printed to represent the item in the player's inventory.
+
+        Displays item name, type and ATK modifier.
+        """
         return f"- {self._name} (Weapon: x{self._atk_mod} ATK)"
 
 
 class Armour(Item):
     """Item that can be equipped to increase defence."""
+
     def __init__(self, name: str, defence: int, room_desc: str = None) -> None:
         super().__init__(name, room_desc)
         self._defence = defence
@@ -94,11 +106,16 @@ class Armour(Item):
 
     @property
     def inv_name(self) -> str:
+        """String printed to represent the item in the player's inventory.
+
+        Displays item name, type and DEF bonus.
+        """
         return f"- {self._name} (Armour: {self._defence} DEF)"
 
 
 class HealingItem(Item, LimitedUses):
     """Item that can be used to restore HP."""
+
     def __init__(
         self,
         name: str,
@@ -116,13 +133,18 @@ class HealingItem(Item, LimitedUses):
 
     @property
     def inv_name(self) -> str:
+        """String printed to represent the item in the player's inventory.
+
+        Displays item name, type and amount of uses.
+        """
         str1 = f"- {self._name} (Consumable: +{self._heal_val} HP,"
         str2 = f" {self._n_uses} use{'s' if self._n_uses > 1 else ''})"
         return str1 + str2
 
 
 class MayRequireItem:
-    """Object that may require a KeyItem to interact with it."""
+    """Object that may require a KeyItem to open/interact with it."""
+
     DEFAULT_NO_REQ_ITEM_MSG = "\nYou don't have the required item!\n"
 
     def __init__(
@@ -144,7 +166,11 @@ class MayRequireItem:
 
 
 class Container(NamedObject, MayRequireItem):
-    """Object that contains items and can be searched by the player."""
+    """Object that contains items and can be searched by the player.
+
+    Searching it moves its contents to the player's inventory.
+    """
+
     def __init__(
         self,
         name: str,
@@ -181,7 +207,11 @@ class Container(NamedObject, MayRequireItem):
 
 
 class Interaction(MayRequireItem):
-    """Object that can be interacted with a limited amount of times."""
+    """Object that can be interacted with a limited amount of times.
+
+    Interacting with it grants the player a reward.
+    """
+
     def __init__(
         self,
         reward: Item,
@@ -221,7 +251,12 @@ class Interaction(MayRequireItem):
 
 
 class Connection(MayRequireItem):
-    """Object that serves as a link between two rooms."""
+    """Object that serves as a link between two rooms.
+
+    Targeting it with the "move" command sets the current room
+    to the Connection's next room.
+    """
+
     def __init__(
         self,
         next_room_name: str,
@@ -247,6 +282,7 @@ class Connection(MayRequireItem):
 
 class Enemy(NamedObject):
     """Class for hostile NPCs."""
+
     def __init__(
         self,
         name: str,
@@ -286,6 +322,7 @@ class Enemy(NamedObject):
 
 class Room(NamedObject):
     """Class for dungeon rooms."""
+
     def __init__(
         self,
         name: str,
@@ -337,7 +374,7 @@ class Room(NamedObject):
 
     @property
     def item_descriptions(self) -> str:
-        """Description of items and their placement in the room."""
+        """Description of loose items and their placement in the room."""
         if self._items:
             desc_intro = "There are some items in the room:\n"
             item_descs = [item.room_desc for item in self.item_list]
@@ -393,6 +430,7 @@ class Room(NamedObject):
 
 class Player:
     """Class used for the player character."""
+
     def __init__(
         self,
         hp: int = DEFAULT_PLAYER_HP,

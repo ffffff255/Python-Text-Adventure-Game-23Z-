@@ -4,8 +4,10 @@
     + add enemy list to combat
     - shield items and "brace" command? (probably overkill, so minimal priority)
 - rework the Room/Container/Interaction classes and the "search"/"interact" commands? (use list instead of dict?)
-- implement the game config from file system (probably shouldn't be overwritten by save file)
-- implement the save to / load from file system (manual and optionally-on-exit, singular save file only?)
+- implement reading/writing to files (json is probably the best choice):
+    - create a json encoder/decoder ?
+    - implement the game config from file system (probably shouldn't be overwritten by save file)
+    - implement the save to / load from file system (manual and optionally-on-exit, singular save file only?)
 - create some tests... (rework certain functions/methods to raise exceptions and/or return required assert values?)
     + replace print_sth() methods with @property sth() to return string values, handle printing in the command function
     - raise errors when player inputs an invalid object name so that they don't lose their turn in combat

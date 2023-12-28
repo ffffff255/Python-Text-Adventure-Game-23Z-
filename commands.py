@@ -1,4 +1,5 @@
 """Functions used to execute player commands."""
+
 import rooms
 import config
 from classes import Weapon, Armour, HealingItem
@@ -31,37 +32,24 @@ def combat_help() -> None:
 def combat() -> None:
     """Initiate combat.
 
-    Prints round counters, player ATK/DEF, player/enemy HP values
-    and prompts for player command input until either side is defeated.
+    Print round counters, player ATK/DEF, player/enemy HP values,
+    and prompt for player command input until either side is defeated.
     """
     print("\nYou entered combat!")
     round_i = 1
     while config.player.is_alive and config.current_room.enemies:
         print(f"ROUND {round_i}")
-        print(f"Your health: {config.player.hp}/{config.player.max_hp}HP")
-        if config.player.has_weapon:
-            weapon_str = f"Your weapon: {config.player.weapon.name} "
-        else:
-            weapon_str = "You are unarmed. "
-        atk_str = f"({config.player.atk} ATK)"
-        print(weapon_str + atk_str)
-        if config.player.has_armour:
-            armour_str = f"Your armour: {config.player.armour.name} "
-        else:
-            armour_str = "You are unarmoured. "
-        def_str = f"({config.player.defence} DEF)"
-        print(armour_str + def_str)
-        print("\nEnemies:")
-        for enemy in config.current_room.enemies.values():
-            print(f"- {enemy.name} ({enemy.hp}/{enemy.max_hp} HP)")
-        print()
+        stats()
+        enemies()
         player_turn = True
         while player_turn:
             player_command = input("Your turn, what do you do?\n")
-            COMBAT_COMMANDS.get(player_command, wrong_command)()
+            command_executed = COMBAT_COMMANDS.get(
+                player_command, wrong_command
+            )()
             if not config.game_on:
                 return
-            if player_command in {"attack", "use"}:
+            if player_command in {"attack", "use"} and command_executed:
                 player_turn = False
         for enemy in config.current_room.enemies.values():
             print(f"The {enemy.name} attacks!")
@@ -83,8 +71,9 @@ def move_to_next_room(connection) -> None:
 def move() -> None:
     """Prompt input and move the player to another location.
 
-    Sets the current room to the chosen connection's next room,
-    if the player has the required item or the connection is open."""
+    Set the current room to the chosen Connection's next room,
+    if the player has the required item or the Connection is open.
+    """
     direction = input("Where would you like to go?\n")
     if direction in config.current_room.connection_names:
         connection = config.current_room.connections[direction]
@@ -110,21 +99,32 @@ def move() -> None:
         print("\nInvalid direction!\n")
 
 
-def attack() -> None:
+def enemies() -> None:
+    """Print enemy names and HP values."""
+    print("\nEnemies:")
+    for enemy in config.current_room.enemies.values():
+        print(f"- {enemy.name} ({enemy.hp}/{enemy.max_hp} HP)")
+    print()
+
+
+def attack() -> bool:
     """Deal player ATK damage to the enemy.
 
-    Prompts input to select the enemy if there are multiple enemies."""
+    Prompt input to select the enemy if there are multiple enemies.
+    Return bool True upon proper execution, False otherwise.
+    """
     if len(config.current_room.enemies) == 1:
         enemy_name = config.current_room.enemy_names[0]
     else:
         enemy_name = input("Which enemy would you like to attack?\n")
-        while enemy_name not in config.current_room.enemy_names:
-            print("Invalid enemy name!")
-            enemy_name = input("Which enemy would you like to attack?\n")
+        if enemy_name not in config.current_room.enemy_names:
+            print("\nInvalid enemy name!\n")
+            return False
     enemy = config.current_room.enemies[enemy_name]
     enemy.take_dmg(config.player.atk)
     if enemy.is_dead:
         config.current_room.enemies.pop(enemy_name)
+    return True
 
 
 def look_around() -> None:
@@ -135,7 +135,7 @@ def look_around() -> None:
 def pick_up() -> None:
     """Prompt input and pick up the chosen Item object.
 
-    Adds the object to the player's inventory, if it's in the current room.
+    Add the object to the player's inventory, if it's in the current room.
     """
     item_name = input("Which item would you like to pick up?\n")
     if item_name in config.current_room.item_names:
@@ -150,7 +150,7 @@ def pick_up() -> None:
 def search() -> None:
     """Prompt input and search the chosen Container object.
 
-    Moves the object's contents to the player's inventory,
+    Move the object's contents to the player's inventory,
     if the object is inside the current room and isn't empty.
     """
     container_name = input("What would you like to search?\n")
@@ -170,7 +170,7 @@ def search() -> None:
 def interact() -> None:
     """Prompt input and interact with the chosen Interaction object.
 
-    Reduces the object's uses and grants the player the interaction reward,
+    Reduce the object's uses and grant the player the interaction reward,
     if the object is inside the current room and still has some uses left.
     """
     interact_name = input("What would you like to interact with?\n")
@@ -186,12 +186,13 @@ def interact() -> None:
         print("\nInvalid target!\n")
 
 
-def use_item() -> None:
+def use_item() -> bool:
     """Prompt input and use the chosen item to heal the player.
 
-    Reduces the item's uses and heals the player
+    Reduce the item's uses and heal the player
     with the item's heal value, if the item is in the inventory.
-    Removes the item from the inventory if it's depleted.
+    Remove the item from the inventory if it's depleted.
+    Return bool True upon proper execution, False otherwise.
     """
     if config.player.inv:
         item_name = input("Which item would you like to use?\n")
@@ -209,12 +210,16 @@ def use_item() -> None:
                     config.player.remove_from_inv(item)
                 else:
                     print(f"Remaining uses: {item.n_uses}\n")
+                return True
             else:
                 print("\nYou cannot use that item!\n")
+                return False
         else:
             print("\nYou don't own the chosen item!\n")
+            return False
     else:
         print("\nYou don't own anything!\n")
+        return False
 
 
 def show_inventory() -> None:
@@ -294,9 +299,21 @@ def unequip() -> None:
                     print("\nInvalid input!\n")
 
 
-def health() -> None:
-    """Print player HP."""
-    print(f"\nYou have {config.player.hp}/{config.player.max_hp} HP.\n")
+def stats() -> None:
+    """Print player HP, ATK, DEF and equipped items."""
+    print(f"Your health: {config.player.hp}/{config.player.max_hp}HP")
+    if config.player.has_weapon:
+        weapon_str = f"Your weapon: {config.player.weapon.name} "
+    else:
+        weapon_str = "You are unarmed. "
+    atk_str = f"({config.player.atk} ATK)"
+    print(weapon_str + atk_str)
+    if config.player.has_armour:
+        armour_str = f"Your armour: {config.player.armour.name} "
+    else:
+        armour_str = "You are unarmoured. "
+    def_str = f"({config.player.defence} DEF)"
+    print(armour_str + def_str)
 
 
 COMMANDS = {
@@ -308,18 +325,25 @@ COMMANDS = {
     "equip": equip,
     "unequip": unequip,
     "move": move,
-    "health": health,
+    "stats": stats,
     "use": use_item,
     "help": help,
     "exit": exit_the_game,
 }
+"""Commands usable outside of combat."""
+
 COMBAT_COMMANDS = {
+    "enemies": enemies,
     "attack": attack,
     "inventory": show_inventory,
+    "stats": stats,
     "use": use_item,
     "equip": equip,
     "unequip": unequip,
     "help": combat_help,
     "exit": exit_the_game,
 }
-COMBAT_MOVES = {"attack, use, equip, unequip"}
+"""Commands usable in combat."""
+
+COMBAT_MOVES = {"attack", "use", "equip", "unequip"}
+"""Commands which end the player's turn."""

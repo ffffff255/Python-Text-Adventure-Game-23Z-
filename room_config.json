@@ -1,0 +1,134 @@
+[
+    "dungeon cell",
+    {
+        "dungeon cell": {
+            "_name": "dungeon cell",
+            "_introduction": "\nYou wake up in a cold, dark room. A thin beam of moonlight shines through\na tiny, barred window, giving you just enough light to see anything.\n",
+            "_description": "\nThe room is most likely a dungeon cell. There is:\na [bed], which you woke up on,\nand a rusty, metal [door] in front of you.",
+            "_returnal": "\nYou return to the cold, dark dungeon cell.\n",
+            "_connections": {
+                "door": {
+                    "_req_item_name": "cell door key",
+                    "_no_req_item_msg": "\nThe door is locked. You don't have a key.\n",
+                    "_next_room_name": "corridor"
+                }
+            },
+            "_containers": {
+                "bed": {
+                    "_name": "bed",
+                    "_req_item_name": null,
+                    "_no_req_item_msg": null,
+                    "_contents": [
+                        {
+                            "_name": "cell door key",
+                            "_room_desc": null,
+                            "_n_uses": 1
+                        }
+                    ],
+                    "_search_msg": "\nYou found a key under the bed.\nPerhaps you can escape with it?\n"
+                }
+            },
+            "_interactables": {
+                "bed": {
+                    "_req_item_name": null,
+                    "_no_req_item_msg": null,
+                    "_reward": {
+                        "_name": "bed leg",
+                        "_room_desc": null,
+                        "_atk_mod": 1.2
+                    },
+                    "_n_uses": 4,
+                    "_interact_msg": "\nYou broke one of the bed's legs and took it.\n",
+                    "_depleted_msg": "\nThe bed has no more legs.\n"
+                }
+            },
+            "_items": {
+                "handcuffs": {
+                    "_name": "handcuffs",
+                    "_room_desc": "a pair of [handcuffs] in the corner",
+                    "_defence": 1
+                },
+                "apple": {
+                    "_name": "apple",
+                    "_room_desc": "an [apple] on the bed",
+                    "_n_uses": 1,
+                    "_heal_val": 10
+                }
+            },
+            "_enemies": {},
+            "_explored": false
+        },
+        "corridor": {
+            "_name": "corridor",
+            "_introduction": "\nYou manage to get out of the cell.\nAll you see is a long, dark corridor.\n",
+            "_description": "\nThe corridor is empty. It seems that there have been other cells\non the left side of it, but they've completely collapsed\nand the rubble is impossible to clear.\nThe corridor leads into two directions: [forward] and [right].\nYou may also go back into your cell, through the [door].",
+            "_returnal": "\nYou return to the long corridor.\n",
+            "_connections": {
+                "door": {
+                    "_req_item_name": null,
+                    "_no_req_item_msg": null,
+                    "_next_room_name": "dungeon cell"
+                },
+                "right": {
+                    "_req_item_name": null,
+                    "_no_req_item_msg": null,
+                    "_next_room_name": "armoury"
+                },
+                "forward": {
+                    "_req_item_name": null,
+                    "_no_req_item_msg": null,
+                    "_next_room_name": "guard room"
+                }
+            },
+            "_containers": {},
+            "_interactables": {},
+            "_items": {},
+            "_enemies": {},
+            "_explored": false
+        },
+        "armoury": {
+            "_name": "armoury",
+            "_introduction": "\nYou enter a room with mostly empty armour stands and weapon racks.\nThere is also a [goblin] inside the room.\nHe notices you, with malicious intent.",
+            "_description": "\nThe room is an armoury of sorts. It's in total disarray,\nbut you notice a [brigandine] hanging on one of the stands\nand a [shortsword] leaning against the wall in a corner.\nYou could also search the dead [goblin]'s body.\nThere are no [door]s except the one through which you came in here.",
+            "_returnal": "\nYou return to the armoury.\nThe goblin's corpse is rotting on the ground.\n",
+            "_connections": {
+                "door": {
+                    "_req_item_name": null,
+                    "_no_req_item_msg": null,
+                    "_next_room_name": "corridor"
+                }
+            },
+            "_containers": {},
+            "_interactables": {},
+            "_items": {},
+            "_enemies": {
+                "goblin": {
+                    "_name": "goblin",
+                    "_max_hp": 10,
+                    "_hp": 10,
+                    "_atk": 10,
+                    "_defence": 0
+                }
+            },
+            "_explored": false
+        },
+        "guard room": {
+            "_name": "guard room",
+            "_introduction": "\nYou enter a large, mostly empty room with a bonfire in the middle.\nTwo orcs are sitting near the bonfire.\nThey don't seem very friendly.",
+            "_description": "\nThis seems to have been a guard room.\nMost of the furniture in here was tossed into the bonfire.\nThere is a [chest] in the corner,\nsome weird [scrawlings] on one of the walls,\nand a huge, heavy, [metal door].\nYou can also return to the [corridor].",
+            "_returnal": "\nYou return to the warm guard room.\n",
+            "_connections": {
+                "corridor": {
+                    "_req_item_name": null,
+                    "_no_req_item_msg": null,
+                    "_next_room_name": "corridor"
+                }
+            },
+            "_containers": {},
+            "_interactables": {},
+            "_items": {},
+            "_enemies": {},
+            "_explored": false
+        }
+    }
+]
