@@ -1,6 +1,5 @@
 """Functions used to execute player commands."""
 
-import rooms
 import config
 from classes import Weapon, Armour, HealingItem
 
@@ -62,7 +61,7 @@ def combat() -> None:
 
 def move_to_next_room(connection) -> None:
     config.current_room.mark_as_explored()
-    config.current_room = rooms.room_set[connection.next_room_name]
+    config.current_room = config.room_set[connection.next_room_name]
     print(config.current_room.entry_msg)
     if config.current_room.enemies:
         combat()

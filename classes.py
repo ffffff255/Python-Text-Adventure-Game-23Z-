@@ -58,9 +58,9 @@ class KeyItem(Item, LimitedUses):
     def __init__(
         self, name: str, n_uses: int = 1, room_desc: str = None
     ) -> None:
+        self._type = "KeyItem"
         Item.__init__(self, name, room_desc)
         LimitedUses.__init__(self, n_uses)
-        self._type = "KeyItem"
 
     @property
     def inv_name(self) -> str:
@@ -79,9 +79,9 @@ class Weapon(Item):
     def __init__(
         self, name: str, atk_mod: float, room_desc: str = None
     ) -> None:
+        self._type = "Weapon"
         super().__init__(name, room_desc)
         self._atk_mod = atk_mod
-        self._type = "Weapon"
 
     @property
     def atk_mod(self) -> float:
@@ -101,9 +101,9 @@ class Armour(Item):
     """Item that can be equipped to increase defence."""
 
     def __init__(self, name: str, defence: int, room_desc: str = None) -> None:
+        self._type = "Armour"
         super().__init__(name, room_desc)
         self._defence = defence
-        self._type = "Armour"
 
     @property
     def defence(self) -> int:
@@ -129,10 +129,10 @@ class HealingItem(Item, LimitedUses):
         n_uses: int = 1,
         room_desc: str = None,
     ) -> None:
+        self._type = "HealingItem"
         Item.__init__(self, name, room_desc)
         LimitedUses.__init__(self, n_uses)
         self._heal_val = heal_val
-        self._type = "HealingItem"
 
     @property
     def heal_val(self) -> int:
@@ -186,11 +186,11 @@ class Container(NamedObject, MayRequireItem):
         req_item_name: str = None,
         no_req_item_msg: str = None,
     ) -> None:
+        self._type = "Container"
         NamedObject.__init__(self, name)
         MayRequireItem.__init__(self, req_item_name, no_req_item_msg)
         self._contents = contents if contents else []
         self._search_msg = search_msg
-        self._type = "Container"
 
     @property
     def contents(self) -> list:
@@ -229,12 +229,12 @@ class Interaction(MayRequireItem):
         req_item_name: str = None,
         no_req_item_msg: str = None,
     ):
+        self._type = "Interaction"
         super().__init__(req_item_name, no_req_item_msg)
         self._reward = reward
         self._n_uses = n_uses
         self._interact_msg = interact_msg
         self._depleted_msg = depleted_msg
-        self._type = "Interaction"
 
     @property
     def reward(self) -> Item:
@@ -272,9 +272,9 @@ class Connection(MayRequireItem):
         req_item_name: str = None,
         no_req_item_msg: str = None,
     ) -> None:
+        self._type = "Connection"
         super().__init__(req_item_name, no_req_item_msg)
         self._next_room_name = next_room_name
-        self._type = "Connection"
 
     @property
     def next_room_name(self) -> str:
@@ -300,12 +300,12 @@ class Enemy(NamedObject):
         atk: int = DEFAULT_ENEMY_ATK,
         defence: int = DEFAULT_ENEMY_DEF,
     ) -> None:
+        self._type = "Enemy"
         super().__init__(name)
         self._max_hp = max_hp
         self._hp = max_hp
         self._atk = atk
         self._defence = defence
-        self._type = "Enemy"
 
     @property
     def max_hp(self) -> int:
@@ -345,8 +345,9 @@ class Room(NamedObject):
         interactables: dict = None,
         items: dict = None,
         enemies: dict = None,
-        explored: bool = None,
+        explored: bool = False,
     ) -> None:
+        self._type = "Room"
         super().__init__(name)
         self._introduction = introduction
         self._description = description
@@ -356,8 +357,7 @@ class Room(NamedObject):
         self._interactables = interactables if interactables else {}
         self._items = items if items else {}
         self._enemies = enemies if enemies else {}
-        self._explored = explored if explored else False
-        self._type = "Room"
+        self._explored = explored
 
     @property
     def entry_msg(self) -> str:
@@ -450,12 +450,12 @@ class Player:
         weapon_index: int = None,
         armour_index: int = None,
     ) -> None:
+        self._type = "Player"
         self._hp = hp
         self._max_hp = DEFAULT_PLAYER_HP
         self._inv = inv if inv else []
         self._weapon_index = weapon_index
         self._armour_index = armour_index
-        self._type = "Player"
 
     @property
     def hp(self) -> int:
@@ -599,16 +599,57 @@ class CustomDecoder(json.JSONDecoder):
             case "Armour":
                 return Armour(obj["_name"], obj["_defence"], obj["_room_desc"])
             case "HealingItem":
-                pass
+                return HealingItem(
+                    obj["_name"],
+                    obj["_heal_val"],
+                    obj["_n_uses"],
+                    obj["_room_desc"],
+                )
             case "Container":
-                pass
+                return Container(
+                    obj["_name"],
+                    obj["_contents"],
+                    obj["_search_msg"],
+                    obj["_req_item_name"],
+                    obj["_no_req_item_msg"],
+                )
             case "Interaction":
-                pass
+                return Interaction(
+                    obj["_reward"],
+                    obj["_interact_msg"],
+                    obj["_depleted_msg"],
+                    obj["_n_uses"],
+                    obj["_req_item_name"],
+                    obj["_no_req_item_msg"],
+                )
             case "Connection":
-                pass
+                return Connection(
+                    obj["_next_room_name"],
+                    obj["_req_item_name"],
+                    obj["_no_req_item_msg"],
+                )
             case "Enemy":
-                pass
+                return Enemy(
+                    obj["_name"], obj["_max_hp"], obj["_atk"], obj["_defence"]
+                )
             case "Room":
-                pass
+                return Room(
+                    obj["_name"],
+                    obj["_introduction"],
+                    obj["_description"],
+                    obj["_returnal"],
+                    obj["_connections"],
+                    obj["_containers"],
+                    obj["_interactables"],
+                    obj["_items"],
+                    obj["_enemies"],
+                    obj["_explored"],
+                )
             case "Player":
-                pass
+                return Player(
+                    obj["_hp"],
+                    obj["_inv"],
+                    obj["_weapon_index"],
+                    obj["_armour_index"],
+                )
+        return obj
