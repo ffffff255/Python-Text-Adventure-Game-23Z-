@@ -29,6 +29,11 @@ def combat_help() -> None:
 
 
 def combat() -> None:
+    """Initiate combat.
+
+    Prints round counters, player ATK/DEF, player/enemy HP values
+    and prompts for player command input until either side is defeated.
+    """
     print("\nYou entered combat!")
     round_i = 1
     while config.player.is_alive and config.current_room.enemies:
@@ -46,6 +51,9 @@ def combat() -> None:
             armour_str = "You are unarmoured. "
         def_str = f"({config.player.defence} DEF)"
         print(armour_str + def_str)
+        print("\nEnemies:")
+        for enemy in config.current_room.enemies.values():
+            print(f"- {enemy.name} ({enemy.hp}/{enemy.max_hp} HP)")
         print()
         player_turn = True
         while player_turn:
@@ -73,6 +81,10 @@ def move_to_next_room(connection) -> None:
 
 
 def move() -> None:
+    """Prompt input and move the player to another location.
+
+    Sets the current room to the chosen connection's next room,
+    if the player has the required item or the connection is open."""
     direction = input("Where would you like to go?\n")
     if direction in config.current_room.connection_names:
         connection = config.current_room.connections[direction]
@@ -99,6 +111,9 @@ def move() -> None:
 
 
 def attack() -> None:
+    """Deal player ATK damage to the enemy.
+
+    Prompts input to select the enemy if there are multiple enemies."""
     if len(config.current_room.enemies) == 1:
         enemy_name = config.current_room.enemy_names[0]
     else:
@@ -113,10 +128,15 @@ def attack() -> None:
 
 
 def look_around() -> None:
+    """Print the description of the current room."""
     print(config.current_room.total_decription)
 
 
 def pick_up() -> None:
+    """Prompt input and pick up the chosen Item object.
+
+    Adds the object to the player's inventory, if it's in the current room.
+    """
     item_name = input("Which item would you like to pick up?\n")
     if item_name in config.current_room.item_names:
         item = config.current_room.items[item_name]
@@ -128,6 +148,11 @@ def pick_up() -> None:
 
 
 def search() -> None:
+    """Prompt input and search the chosen Container object.
+
+    Moves the object's contents to the player's inventory,
+    if the object is inside the current room and isn't empty.
+    """
     container_name = input("What would you like to search?\n")
     if container_name in config.current_room.container_names:
         container = config.current_room.containers[container_name]
@@ -143,6 +168,11 @@ def search() -> None:
 
 
 def interact() -> None:
+    """Prompt input and interact with the chosen Interaction object.
+
+    Reduces the object's uses and grants the player the interaction reward,
+    if the object is inside the current room and still has some uses left.
+    """
     interact_name = input("What would you like to interact with?\n")
     if interact_name in config.current_room.interactable_names:
         interaction = config.current_room.interactables[interact_name]
@@ -157,6 +187,12 @@ def interact() -> None:
 
 
 def use_item() -> None:
+    """Prompt input and use the chosen item to heal the player.
+
+    Reduces the item's uses and heals the player
+    with the item's heal value, if the item is in the inventory.
+    Removes the item from the inventory if it's depleted.
+    """
     if config.player.inv:
         item_name = input("Which item would you like to use?\n")
         if item_name in config.player.inv_item_names:
@@ -182,6 +218,7 @@ def use_item() -> None:
 
 
 def show_inventory() -> None:
+    """Print the player's inventory, except hidden items."""
     if config.player.inv:
         print("\nYour items:")
         i = 0
@@ -201,6 +238,7 @@ def show_inventory() -> None:
 
 
 def equip() -> None:
+    """Prompt input and equip the chosen item, if it's in the inventory."""
     if config.player.inv:
         item_name = input("Which item would you like to equip?\n")
         if item_name in config.player.inv_item_names:
@@ -232,6 +270,13 @@ def unequip_armour() -> None:
 
 
 def unequip() -> None:
+    """Prompt input and unequip chosen item.
+
+    If the player only has one item type equipped
+    (only weapon or only armour), unequip that.
+    If the player has nothing equipped, print
+    an error message.
+    """
     match (config.player.has_weapon, config.player.has_armour):
         case (False, False):
             print("\nYou don't have anything equipped!\n")
@@ -250,6 +295,7 @@ def unequip() -> None:
 
 
 def health() -> None:
+    """Print player HP."""
     print(f"\nYou have {config.player.hp}/{config.player.max_hp} HP.\n")
 
 

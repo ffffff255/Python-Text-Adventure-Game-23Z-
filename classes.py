@@ -250,14 +250,19 @@ class Enemy(NamedObject):
     def __init__(
         self,
         name: str,
-        hp: int = DEFAULT_ENEMY_HP,
+        max_hp: int = DEFAULT_ENEMY_HP,
         atk: int = DEFAULT_ENEMY_ATK,
         defence: int = DEFAULT_ENEMY_DEF,
     ) -> None:
         super().__init__(name)
-        self._hp = hp
+        self._max_hp = max_hp
+        self._hp = max_hp
         self._atk = atk
         self._defence = defence
+
+    @property
+    def max_hp(self) -> int:
+        return self._max_hp
 
     @property
     def hp(self) -> int:

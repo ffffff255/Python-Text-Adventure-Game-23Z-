@@ -1,6 +1,7 @@
 - implement the combat system, make it more interesting than "pick an enemy to attack"?:
     + implement the Enemy class
     + add consumable items (for the "use item" command)
+    + add enemy list to combat
     - shield items and "brace" command? (probably overkill, so minimal priority)
 - rework the Room/Container/Interaction classes and the "search"/"interact" commands? (use list instead of dict?)
 - implement the game config from file system (probably shouldn't be overwritten by save file)
@@ -13,6 +14,6 @@
 - move the inv_name() method to the Item class as user_view_name(), to allow placing hidden items in containers, etc?
     - probably should return None if name starts with '_', will it work properly with str.join() and other string interactions?
 - documentation:
-    - docstrings
+    + docstrings
     - final README.md
 
