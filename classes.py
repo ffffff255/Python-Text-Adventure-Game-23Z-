@@ -76,9 +76,7 @@ class KeyItem(Item, LimitedUses):
 class Weapon(Item):
     """Item that can be equipped to increase attack power."""
 
-    def __init__(
-        self, name: str, atk: int, room_desc: str = None
-    ) -> None:
+    def __init__(self, name: str, atk: int, room_desc: str = None) -> None:
         self._type = "Weapon"
         super().__init__(name, room_desc)
         self._atk = atk
@@ -152,12 +150,10 @@ class HealingItem(Item, LimitedUses):
 class MayRequireItem:
     """Object that may require a KeyItem to open/interact with it."""
 
-    DEFAULT_NO_REQ_ITEM_MSG = "\nYou don't have the required item!\n"
-
     def __init__(
         self,
         req_item_name: str = None,
-        no_req_item_msg: str = DEFAULT_NO_REQ_ITEM_MSG,
+        no_req_item_msg: str = None,
     ) -> None:
         self._req_item_name = req_item_name
         self._no_req_item_msg = no_req_item_msg
@@ -207,11 +203,14 @@ class Container(NamedObject, MayRequireItem):
             ]
             for item in self._contents:
                 output_list.append(f"- {item.name}")
-            output_list.append("\n")
             return "\n".join(output_list)
 
     def empty(self) -> None:
         self._contents = []
+
+    @property
+    def is_empty(self) -> bool:
+        return len(self._contents) == 0
 
 
 class Interaction(MayRequireItem):
@@ -242,8 +241,8 @@ class Interaction(MayRequireItem):
         return self._reward
 
     @property
-    def is_allowed(self) -> bool:
-        return self._n_uses > 0
+    def is_depleted(self) -> bool:
+        return self._n_uses < 1
 
     def use(self) -> None:
         self._n_uses -= 1
@@ -342,7 +341,7 @@ class Room(NamedObject):
         returnal: str,
         connections: dict,
         containers: dict = None,
-        interactables: dict = None,
+        interactions: dict = None,
         items: dict = None,
         enemies: dict = None,
         explored: bool = False,
@@ -354,7 +353,7 @@ class Room(NamedObject):
         self._returnal = returnal
         self._connections = connections
         self._containers = containers if containers else {}
-        self._interactables = interactables if interactables else {}
+        self._interactions = interactions if interactions else {}
         self._items = items if items else {}
         self._enemies = enemies if enemies else {}
         self._explored = explored
@@ -391,9 +390,9 @@ class Room(NamedObject):
             desc_intro = "There are some items in the room:\n"
             item_descs = [item.room_desc for item in self.item_list]
             item_descs[0] = item_descs[0].capitalize()
-            return desc_intro + ",\n".join(item_descs) + ".\n"
+            return desc_intro + ",\n".join(item_descs) + "."
         else:
-            return "There are no items in the room.\n"
+            return "There are no items in the room."
 
     @property
     def total_decription(self) -> str:
@@ -431,13 +430,13 @@ class Room(NamedObject):
         return list(self._containers.keys())
 
     @property
-    def interactables(self) -> dict:
-        """Interactable objects in this room."""
-        return self._interactables
+    def interactions(self) -> dict:
+        """interaction objects in this room."""
+        return self._interactions
 
     @property
-    def interactable_names(self) -> list:
-        return list(self._interactables.keys())
+    def interaction_names(self) -> list:
+        return list(self._interactions.keys())
 
 
 class Player:
@@ -585,6 +584,7 @@ class Player:
 
 class CustomDecoder(json.JSONDecoder):
     """Decoder used to load game config/save JSON files."""
+
     def __init__(self, *args, **kwargs):
         json.JSONDecoder.__init__(
             self, object_hook=self.object_hook, *args, **kwargs
@@ -643,7 +643,7 @@ class CustomDecoder(json.JSONDecoder):
                     obj["_returnal"],
                     obj["_connections"],
                     obj["_containers"],
-                    obj["_interactables"],
+                    obj["_interactions"],
                     obj["_items"],
                     obj["_enemies"],
                     obj["_explored"],

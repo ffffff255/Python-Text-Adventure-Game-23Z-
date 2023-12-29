@@ -10,7 +10,8 @@ from classes import (
     Armour,
     HealingItem,
     KeyItem,
-    Enemy
+    Enemy,
+    Item,
 )
 
 
@@ -30,8 +31,7 @@ You return to the cold, dark dungeon cell.""",
             "corridor",
             "cell door key",
             """
-The door is locked. You don't have a key.
-""",
+The door is locked. You don't have a key.""",
         )
     },
     {
@@ -40,19 +40,16 @@ The door is locked. You don't have a key.
             [KeyItem("cell door key")],
             """
 You found a key under the bed.
-Perhaps you can escape with it?
-""",
+Perhaps you can escape with it?""",
         )
     },
     {
         "bed": Interaction(
             Weapon("bed leg", 6),
             """
-You broke one of the bed's legs and took it.
-""",
+You broke one of the bed's legs and took it.""",
             """
-The bed has no more legs.
-""",
+The bed has no more legs.""",
             4,
         )
     },
@@ -86,19 +83,29 @@ armoury = Room(
     "armoury",
     """
 You enter a room with mostly empty armour stands and weapon racks.
-There is also a [goblin] inside the room.
+There is also a goblin inside the room.
 He notices you, with malicious intent.""",
     """
 The room is an armoury of sorts. It's in total disarray,
-but you notice a [brigandine] hanging on one of the stands
-and a [shortsword] leaning against the wall in a corner.
-You could also search the dead [goblin]'s body.
+as it seems to have been ravaged and looted.
+You could search the dead [goblin]'s body.
 There are no [door]s except the one through which you came in here.""",
     """
 You return to the armoury.
 The goblin's corpse is rotting on the ground.""",
     {"door": Connection("corridor")},
-    enemies={"goblin": Enemy("goblin")}
+    {"goblin": Container("goblin", [KeyItem("silver key")])},
+    items={
+        "brigandine": Armour(
+            "brigandine", 5, "a [brigandine] hanging on one of the stands"
+        ),
+        "shortsword": Weapon(
+            "shortsword",
+            10,
+            "a [shortsword] leaning against the wall in a corner",
+        ),
+    },
+    enemies={"goblin": Enemy("goblin")},
 )
 guard_room = Room(
     "guard room",
@@ -112,10 +119,47 @@ Most of the furniture in here was tossed into the bonfire.
 There is a [chest] in the corner,
 some weird [scrawlings] on one of the walls,
 and a huge, heavy, [metal door].
+Freshly killed orc [bodies] lie on the ground.
 You can also return to the [corridor].""",
     """
 You return to the warm guard room.""",
     {"corridor": Connection("corridor")},
+    {
+        "chest": Container(
+            "chest",
+            [
+                KeyItem("a big ruby and a piece of chalk"),
+                Item("a blood-stained note"),
+            ],
+            req_item_name="silver key",
+            no_req_item_msg="\nThe chest is locked. You don't have the key.",
+        ),
+        "bodies": Container(
+            "bodies", [HealingItem("carrot", 15), Weapon("battleaxe", 15)]
+        ),
+    },
+    {
+        "scrawlings": Interaction(
+            KeyItem("_doorpass"),
+            """
+You notice that the markings on the wall are unfinished runes.
+The runes circle around an empty slot, shaped like the ruby you found.
+You complete the runes and insert the gem into the slot.
+The giant door creaks...""",
+            """
+A faint magical aura emanates from the rune markings.
+You can't do anything more.""",
+            req_item_name="a big ruby and a piece of chalk",
+            no_req_item_msg="""
+Part of the wall is covered in symbols drawn with chalk.
+They seem incomplete, especially since there's a big,
+empty slot in the middle. You don't have anything that could help, though.""",
+        )
+    },
+    enemies={
+        "green orc": Enemy("green orc", 20, 10, 5),
+        "red orc": Enemy("red orc", 15, 20, 2),
+    },
 )
 
 room_set = {

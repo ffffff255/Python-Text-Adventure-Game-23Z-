@@ -4,6 +4,7 @@
     + add enemy list to combat
     - shield items and "brace" command? (probably overkill, so minimal priority)
 - rework the Room/Container/Interaction classes and the "search"/"interact" commands? (use list instead of dict?)
+- add key item requirement for Interactions and other classes
 - implement reading/writing to files (json is probably the best choice):
     + create a json encoder/decoder
     - implement the game config from file system (probably shouldn't be overwritten by save file)
