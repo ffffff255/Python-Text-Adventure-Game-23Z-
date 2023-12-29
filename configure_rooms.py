@@ -1,3 +1,5 @@
+"""File used to conveniently configure dungeon rooms."""
+
 import json
 from classes import (
     Room,
@@ -11,19 +13,18 @@ from classes import (
     Enemy
 )
 
+
 dungeon_cell = Room(
     "dungeon cell",
     """
 You wake up in a cold, dark room. A thin beam of moonlight shines through
-a tiny, barred window, giving you just enough light to see anything.
-""",
+a tiny, barred window, giving you just enough light to see anything.""",
     """
 The room is most likely a dungeon cell. There is:
 a [bed], which you woke up on,
 and a rusty, metal [door] in front of you.""",
     """
-You return to the cold, dark dungeon cell.
-""",
+You return to the cold, dark dungeon cell.""",
     {
         "door": Connection(
             "corridor",
@@ -45,7 +46,7 @@ Perhaps you can escape with it?
     },
     {
         "bed": Interaction(
-            Weapon("bed leg", 1.2),
+            Weapon("bed leg", 6),
             """
 You broke one of the bed's legs and took it.
 """,
@@ -66,8 +67,7 @@ corridor = Room(
     "corridor",
     """
 You manage to get out of the cell.
-All you see is a long, dark corridor.
-""",
+All you see is a long, dark corridor.""",
     """
 The corridor is empty. It seems that there have been other cells
 on the left side of it, but they've completely collapsed
@@ -75,8 +75,7 @@ and the rubble is impossible to clear.
 The corridor leads into two directions: [forward] and [right].
 You may also go back into your cell, through the [door].""",
     """
-You return to the long corridor.
-""",
+You return to the long corridor.""",
     {
         "door": Connection("dungeon cell"),
         "right": Connection("armoury"),
@@ -97,8 +96,7 @@ You could also search the dead [goblin]'s body.
 There are no [door]s except the one through which you came in here.""",
     """
 You return to the armoury.
-The goblin's corpse is rotting on the ground.
-""",
+The goblin's corpse is rotting on the ground.""",
     {"door": Connection("corridor")},
     enemies={"goblin": Enemy("goblin")}
 )
@@ -116,8 +114,7 @@ some weird [scrawlings] on one of the walls,
 and a huge, heavy, [metal door].
 You can also return to the [corridor].""",
     """
-You return to the warm guard room.
-""",
+You return to the warm guard room.""",
     {"corridor": Connection("corridor")},
 )
 

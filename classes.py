@@ -77,16 +77,16 @@ class Weapon(Item):
     """Item that can be equipped to increase attack power."""
 
     def __init__(
-        self, name: str, atk_mod: float, room_desc: str = None
+        self, name: str, atk: int, room_desc: str = None
     ) -> None:
         self._type = "Weapon"
         super().__init__(name, room_desc)
-        self._atk_mod = atk_mod
+        self._atk = atk
 
     @property
-    def atk_mod(self) -> float:
-        """Multiplies the default atk value."""
-        return self._atk_mod
+    def atk(self) -> int:
+        """Amount of damage dealt to enemy upon attack."""
+        return self._atk
 
     @property
     def inv_name(self) -> str:
@@ -94,7 +94,7 @@ class Weapon(Item):
 
         Displays item name, type and ATK modifier.
         """
-        return f"- {self._name} (Weapon: x{self._atk_mod} ATK)"
+        return f"- {self._name} (Weapon: {self._atk} ATK)"
 
 
 class Armour(Item):
@@ -500,12 +500,14 @@ class Player:
 
     @property
     def atk(self) -> int:
-        """Player attack power, possibly multiplied by their weapon."""
-        atk = DEFAULT_PLAYER_ATK
+        """Player attack power, possibly overridden by their weapon.
+
+        Determines damage dealt to enemy upon attack.
+        """
         if self.has_weapon:
-            atk *= self.weapon.atk_mod
-            atk = round(atk)
-        return atk
+            return self.weapon.atk
+        else:
+            return DEFAULT_PLAYER_ATK
 
     @property
     def armour_index(self) -> int:
@@ -582,6 +584,7 @@ class Player:
 
 
 class CustomDecoder(json.JSONDecoder):
+    """Decoder used to load game config/save JSON files."""
     def __init__(self, *args, **kwargs):
         json.JSONDecoder.__init__(
             self, object_hook=self.object_hook, *args, **kwargs
@@ -595,7 +598,7 @@ class CustomDecoder(json.JSONDecoder):
             case "KeyItem":
                 return KeyItem(obj["_name"], obj["_n_uses"], obj["_room_desc"])
             case "Weapon":
-                return Weapon(obj["_name"], obj["_atk_mod"], obj["_room_desc"])
+                return Weapon(obj["_name"], obj["_atk"], obj["_room_desc"])
             case "Armour":
                 return Armour(obj["_name"], obj["_defence"], obj["_room_desc"])
             case "HealingItem":

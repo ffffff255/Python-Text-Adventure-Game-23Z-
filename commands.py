@@ -28,6 +28,10 @@ def combat_help() -> None:
     print()
 
 
+def get_combat_command() -> None:
+    pass
+
+
 def combat() -> None:
     """Initiate combat.
 
@@ -59,12 +63,17 @@ def combat() -> None:
         print("You won!")
 
 
-def move_to_next_room(connection) -> None:
-    config.current_room.mark_as_explored()
-    config.current_room = config.room_set[connection.next_room_name]
+def move_to_room(room_name: str) -> None:
+    config.current_room = config.room_set[room_name]
     print(config.current_room.entry_msg)
     if config.current_room.enemies:
         combat()
+    else:
+        print()
+
+
+def get_move_input() -> None:
+    pass
 
 
 def move() -> None:
@@ -89,11 +98,13 @@ def move() -> None:
                     config.player.remove_from_inv(item)
                 else:
                     print(f"(Remaining uses: {item.n_uses})")
-                move_to_next_room(connection)
+                config.current_room.mark_as_explored()
+                move_to_room(connection.next_room_name)
             else:
                 print(connection.no_req_item_msg)
         else:
-            move_to_next_room(connection)
+            config.current_room.mark_as_explored()
+            move_to_room(connection.next_room_name)
     else:
         print("\nInvalid direction!\n")
 
@@ -106,11 +117,17 @@ def enemies() -> None:
     print()
 
 
+def get_attack_input() -> None:
+    pass
+
+
 def attack() -> bool:
     """Deal player ATK damage to the enemy.
 
     Prompt input to select the enemy if there are multiple enemies.
     Return bool True upon proper execution, False otherwise.
+    (Checked by the combat function to prevent the player from wasting a turn
+    due to misinputting an enemy name.)
     """
     if len(config.current_room.enemies) == 1:
         enemy_name = config.current_room.enemy_names[0]
@@ -131,6 +148,10 @@ def look_around() -> None:
     print(config.current_room.total_decription)
 
 
+def get_pick_up_input() -> None:
+    pass
+
+
 def pick_up() -> None:
     """Prompt input and pick up the chosen Item object.
 
@@ -144,6 +165,10 @@ def pick_up() -> None:
         print(f"\nYou picked up the {item_name}!\n")
     else:
         print("\nThere is no such item!\n")
+
+
+def get_search_input() -> None:
+    pass
 
 
 def search() -> None:
@@ -166,6 +191,10 @@ def search() -> None:
         print("\nInvalid target!\n")
 
 
+def get_interact_input() -> None:
+    pass
+
+
 def interact() -> None:
     """Prompt input and interact with the chosen Interaction object.
 
@@ -185,6 +214,10 @@ def interact() -> None:
         print("\nInvalid target!\n")
 
 
+def get_use_item_input() -> None:
+    pass
+
+
 def use_item() -> bool:
     """Prompt input and use the chosen item to heal the player.
 
@@ -192,6 +225,8 @@ def use_item() -> bool:
     with the item's heal value, if the item is in the inventory.
     Remove the item from the inventory if it's depleted.
     Return bool True upon proper execution, False otherwise.
+    (Checked by the combat function to prevent the player from wasting a turn
+    due to misinputting an item name.)
     """
     if config.player.inv:
         item_name = input("Which item would you like to use?\n")

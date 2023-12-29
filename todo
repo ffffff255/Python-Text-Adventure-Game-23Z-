@@ -10,6 +10,7 @@
     - implement the save to / load from file system (manual and optionally-on-exit, singular save file only?)
 - create some tests... (rework certain functions/methods to raise exceptions and/or return required assert values?)
     + replace print_sth() methods with @property sth() to return string values, handle printing in the command function
+    - monkeypatch user inputs
     - raise errors when player inputs an invalid object name so that they don't lose their turn in combat
 - add game "title screen" (decide whether to allow configuring it from a file or force "Escape the Dungeon")
 - add item in-inventory-descriptions (during pick-up? maybe also after an "inspect" command?)
