@@ -32,7 +32,9 @@ def exit_the_game() -> None:
 
 def help() -> str:
     """Print and return a list of commands usable outside of combat."""
-    str_list = ["\nCommand list:",]
+    str_list = [
+        "\nCommand list:",
+    ]
     for command in COMMANDS:
         str_list.append(f"- {command}")
     message = "\n".join(str_list)
@@ -42,7 +44,9 @@ def help() -> str:
 
 def combat_help() -> str:
     """Print and return a list of commands usable in combat."""
-    str_list = ["\nCombat command list:",]
+    str_list = [
+        "\nCombat command list:",
+    ]
     for command in COMBAT_COMMANDS:
         str_list.append(f"- {command}")
     message = "\n".join(str_list)
@@ -83,10 +87,10 @@ def combat() -> bool:
             except Exception as e:
                 print(e)
             else:
-                exception_occured = COMBAT_COMMANDS.get(combat_command)()
+                exception = COMBAT_COMMANDS.get(combat_command)()
                 if not config.game_on:
                     return
-                if combat_command in COMBAT_MOVES and not exception_occured:
+                if combat_command in COMBAT_MOVES and not exception:
                     player_turn = False
         for enemy in config.current_room.enemies.values():
             print(f"The {enemy.name} attacks!")
@@ -136,7 +140,7 @@ def move() -> None | Exception:
 
     Set the current room to the chosen connection's next room,
     if the player has the required item or the connection is open.
-    Return an exception object if an exception occurs.
+    Print and return an exception object if an exception occurs.
     """
     try:
         connection, key_item_name = get_move_input()
@@ -160,7 +164,9 @@ def move() -> None | Exception:
 
 def enemies() -> str:
     """Print and return a list of enemy names and HP values."""
-    str_list = ["\nEnemies:",]
+    str_list = [
+        "\nEnemies:",
+    ]
     for enemy in config.current_room.enemies.values():
         str_list.append(f"- {enemy.name} ({enemy.hp}/{enemy.max_hp} HP)")
     message = "\n".join(str_list)
@@ -185,7 +191,7 @@ def attack() -> None | Exception:
 
     Prompt input to select the enemy if there are multiple enemies.
     Remove the enemy from the enemy dict if they die.
-    Return an exception object if an exception occurs.
+    Print and return an exception object if an exception occurs.
     """
     if len(config.current_room.enemies) == 1:
         enemy_name = config.current_room.enemy_names[0]
@@ -224,7 +230,7 @@ def pick_up() -> None | Exception:
     """Prompt input and pick up the chosen Item object.
 
     Add the object to the player's inventory, if it's in the current room.
-    Return an exception object if an exception occurs.
+    Print and return an exception object if an exception occurs.
     """
     try:
         item = get_pick_up_input()
@@ -258,7 +264,7 @@ def search() -> None | Exception:
 
     Move the object's contents to the player's inventory,
     if the object is inside the current room and isn't empty.
-    Return an exception object if an exception occurs.
+    Print and return an exception object if an exception occurs.
     """
     try:
         container = get_search_input()
@@ -357,7 +363,9 @@ def use_item() -> None | Exception:
 
 def show_inventory() -> str:
     """Print and return the player's inventory, except hidden items."""
-    str_list = ["\nYour items:",]
+    str_list = [
+        "\nYour items:",
+    ]
     i = 0
     for item in config.player.inv:
         if item.name[0] != "_":
@@ -401,7 +409,7 @@ def get_equip_input() -> tuple[Item, int]:
 def equip() -> None | Exception:
     """Prompt input and equip the chosen item, if it's in the inventory.
 
-    Return an exception object if an exception occurs.
+    Print and return an exception object if an exception occurs.
     """
     try:
         item, item_index = get_equip_input()
@@ -439,40 +447,49 @@ def get_unequip_input() -> str:
     return item_type
 
 
-def unequip() -> str | Exception:
+def check_equipped_items() -> tuple[bool, bool]:
+    """Check what kinds of items the player has equipped.
+
+    Raise NoEquippedItemsError if the player has no equipped items.
+    """
+    player = config.player
+    result = (player.has_weapon, player.has_armour)
+    if result == (False, False):
+        raise errors.NoEquippedItemsError
+    return result
+
+
+def unequip() -> None | Exception:
     """Prompt input and unequip chosen item.
 
     If the player only has one item type equipped
     (only weapon or only armour), unequip that.
-    If the player has nothing equipped, print
-    and return an error message.
-    Return an exception object if an exception occurs.
+    Print and return an exception object if an exception occurs.
     """
-    match (config.player.has_weapon, config.player.has_armour):
-        case (False, False):
-            message = "\nYou don't have anything equipped!"
-            print(message)
-            return message
-        case (True, False):
-            unequip_weapon()
-        case (False, True):
-            unequip_armour()
-        case (True, True):
-            try:
+    try:
+        equipped_items_check = check_equipped_items()
+        match equipped_items_check:
+            case (True, False):
+                unequip_weapon()
+            case (False, True):
+                unequip_armour()
+            case (True, True):
                 item_type = get_unequip_input()
-            except Exception as e:
-                print(e)
-                return e
-            match item_type:
-                case "weapon":
-                    unequip_weapon()
-                case "armour":
-                    unequip_armour()
+                match item_type:
+                    case "weapon":
+                        unequip_weapon()
+                    case "armour":
+                        unequip_armour()
+    except Exception as e:
+        print(e)
+        return e
 
 
 def stats() -> str:
     """Print and return player HP, ATK, DEF and equipped items."""
-    str_list = [f"\nYour health: {config.player.hp}/{config.player.max_hp}HP",]
+    str_list = [
+        f"\nYour health: {config.player.hp}/{config.player.max_hp}HP",
+    ]
     if config.player.has_weapon:
         weapon_str = f"Your weapon: {config.player.weapon.name} "
     else:

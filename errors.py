@@ -168,3 +168,12 @@ class InvalidUnequipInputError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+
+
+class NoEquippedItemsError(Exception):
+    """Raised when the player has nothing equipped and tries to unequip."""
+
+    DEFAULT_MSG = "\nYou don't have anything equipped!"
+
+    def __init__(self, msg: str = DEFAULT_MSG) -> None:
+        super().__init__(msg)

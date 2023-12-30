@@ -145,6 +145,7 @@ class HealingItem(Item, LimitedUses):
 
     @property
     def heal_val(self) -> int:
+        """Heal value. Item heals to full HP if the value is None."""
         return self._heal_val
 
     @property
@@ -191,7 +192,7 @@ class Container(NamedObject, MayRequireItem):
     def __init__(
         self,
         name: str,
-        contents: list = None,
+        contents: list[Item] = None,
         search_msg: str = None,
         req_item_name: str = None,
         no_req_item_msg: str = None,
@@ -203,7 +204,7 @@ class Container(NamedObject, MayRequireItem):
         self._search_msg = search_msg
 
     @property
-    def contents(self) -> list:
+    def contents(self) -> list[Item]:
         """Items contained by the container."""
         return self._contents
 
@@ -217,7 +218,8 @@ class Container(NamedObject, MayRequireItem):
                 f"\nIn the {self._name} you find:",
             ]
             for item in self._contents:
-                output_list.append(item.inv_name)
+                if item.name[0] != "_":
+                    output_list.append(item.inv_name)
             return "\n".join(output_list)
 
     def empty(self) -> None:
@@ -237,7 +239,7 @@ class Interaction(MayRequireItem, LimitedUses):
 
     def __init__(
         self,
-        reward: list,
+        reward: list[Item],
         interact_msg: str,
         depleted_msg: str,
         n_uses: int = 1,
@@ -252,7 +254,7 @@ class Interaction(MayRequireItem, LimitedUses):
         self._depleted_msg = depleted_msg
 
     @property
-    def reward(self) -> list:
+    def reward(self) -> list[Item]:
         """Items given to the player upon interaction."""
         return self._reward
 
@@ -359,11 +361,11 @@ class Room(NamedObject):
         introduction: str,
         description: str,
         returnal: str,
-        connections: dict,
-        containers: dict = None,
-        interactions: dict = None,
-        items: dict = None,
-        enemies: dict = None,
+        connections: dict[str, Connection],
+        containers: dict[str, Container] = None,
+        interactions: dict[str, Interaction] = None,
+        items: dict[str, Item] = None,
+        enemies: dict[str, Enemy] = None,
         explored: bool = False,
     ) -> None:
         self._type = "Room"
@@ -391,16 +393,16 @@ class Room(NamedObject):
             return self._introduction
 
     @property
-    def items(self) -> dict:
+    def items(self) -> dict[str, Item]:
         """Loose items inside the room."""
         return self._items
 
     @property
-    def item_names(self) -> list:
+    def item_names(self) -> list[str]:
         return list(self._items.keys())
 
     @property
-    def item_list(self) -> list:
+    def item_list(self) -> list[Item]:
         return list(self._items.values())
 
     def remove_item(self, item_name: str) -> None:
@@ -426,42 +428,42 @@ class Room(NamedObject):
         self._explored = True
 
     @property
-    def enemies(self) -> dict:
+    def enemies(self) -> dict[str, Enemy]:
         """Enemies inside the room. If they exist, the player enters combat."""
         return self._enemies
 
     @property
-    def enemy_names(self) -> list:
+    def enemy_names(self) -> list[str]:
         return list(self._enemies.keys())
 
     def remove_enemy(self, enemy_name: str) -> None:
         self._enemies.pop(enemy_name)
 
     @property
-    def connections(self) -> dict:
+    def connections(self) -> dict[str, Connection]:
         """Connections to other rooms from this room."""
         return self._connections
 
     @property
-    def connection_names(self) -> list:
+    def connection_names(self) -> list[str]:
         return list(self._connections.keys())
 
     @property
-    def containers(self) -> dict:
+    def containers(self) -> dict[str, Container]:
         """Item containers located in this room."""
         return self._containers
 
     @property
-    def container_names(self) -> list:
+    def container_names(self) -> list[str]:
         return list(self._containers.keys())
 
     @property
-    def interactions(self) -> dict:
+    def interactions(self) -> dict[str, Interaction]:
         """interaction objects in this room."""
         return self._interactions
 
     @property
-    def interaction_names(self) -> list:
+    def interaction_names(self) -> list[str]:
         return list(self._interactions.keys())
 
 
@@ -474,7 +476,7 @@ class Player:
         max_hp: int = PLAYER_MAX_HP,
         unarmed_atk: int = DEFAULT_PLAYER_ATK,
         unarmoured_def: int = DEFAULT_PLAYER_DEF,
-        inv: list = None,
+        inv: list[Item] = None,
         weapon_index: int = None,
         armour_index: int = None,
     ) -> None:
@@ -500,12 +502,12 @@ class Player:
         return self._hp > 0
 
     @property
-    def inv(self) -> list:
+    def inv(self) -> list[Item]:
         """Player inventory."""
         return self._inv
 
     @property
-    def inv_item_names(self) -> list:
+    def inv_item_names(self) -> list[str]:
         return [item.name for item in self._inv]
 
     def add_to_inv(self, item: Item) -> None:
@@ -599,15 +601,24 @@ class Player:
         else:
             self._hp = self._max_hp
 
-    def take_dmg(self, dmg: int) -> None:
-        """Lower player HP depending on the damage and the player's defence."""
+    def take_dmg(self, dmg: int) -> str:
+        """Lower player HP depending on the damage and the player's defence.
+
+        Print and return messages signaling the damage
+        and potentially the player's death.
+        """
         dmg_taken = dmg - self.defence
         if dmg_taken < 0:
             dmg_taken = 0
-        print(f"You took {dmg_taken} damage!")
+        str_list = [
+            f"You took {dmg_taken} damage!",
+        ]
         self._hp -= dmg_taken
         if self._hp < 0:
-            print("You died!")
+            str_list.append("You died!")
+        message = "\n".join(str_list)
+        print(message)
+        return message
 
 
 class CustomDecoder(json.JSONDecoder):

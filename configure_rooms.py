@@ -172,7 +172,11 @@ room_set = {
 start_room_name = "dungeon cell"
 
 
-if __name__ == "__main__":
+def main():
     with open("room_config.json", "w") as fh:
         game_config = [start_room_name, room_set]
         json.dump(game_config, fh, default=vars, indent=4)
+
+
+if __name__ == "__main__":
+    main()
