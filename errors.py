@@ -1,6 +1,21 @@
 """The game's error classes."""
 
 
+class InvalidCommandError(Exception):
+    """Raised when the player inputs an invalid command.
+
+    Occurs if the command inputted by the player
+    isn't included in the game's command set.
+    """
+
+    DEFAULT_MSG = (
+        "\nThis command does not exist, type 'help' for the list of commands."
+    )
+
+    def __init__(self, msg: str = DEFAULT_MSG) -> None:
+        super().__init__(msg)
+
+
 class InvalidDirectionError(Exception):
     """Raised when the player inputs an invalid direction.
 
@@ -8,6 +23,7 @@ class InvalidDirectionError(Exception):
     direction doesn't match the list of connection names
     within the current room.
     """
+
     DEFAULT_MSG = "\nInvalid direction!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -19,6 +35,7 @@ class MissingKeyItemError(Exception):
 
     May occur during interactions with objects that require key items.
     """
+
     DEFAULT_MSG = "\nYou don't have the required item!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -30,6 +47,7 @@ class InvalidEnemyError(Exception):
 
     May occur during combat.
     """
+
     DEFAULT_MSG = "\nInvalid enemy name!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -43,6 +61,7 @@ class InvalidLooseItemError(Exception):
     item name doesn't match the list of item names
     within the current room.
     """
+
     DEFAULT_MSG = "\nThere is no such item!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -56,6 +75,7 @@ class InvalidContainerError(Exception):
     container name doesn't match the list of container names
     within the current room.
     """
+
     DEFAULT_MSG = "\nInvalid target!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -64,6 +84,7 @@ class InvalidContainerError(Exception):
 
 class EmptyContainerError(Exception):
     """Raised when the player tries to search an empty container."""
+
     DEFAULT_MSG = "\nYou find nothing useful."
 
     def __init__(self, msg=DEFAULT_MSG) -> None:
@@ -77,6 +98,7 @@ class InvalidInteractionError(Exception):
     interaction name doesn't match the list of interaction names
     within the current room.
     """
+
     DEFAULT_MSG = "\nInvalid target!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -96,6 +118,7 @@ class EmptyInventoryError(Exception):
     May occur during the "use" or "equip" commands
     if the player's inventory is empty.
     """
+
     DEFAULT_MSG = "\nYou don't have anything!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -109,6 +132,7 @@ class InvalidInvItemError(Exception):
     item name doesn't match the list of item names
     in the player's inventory.
     """
+
     DEFAULT_MSG = "\nYou don't have the chosen item!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -117,6 +141,7 @@ class InvalidInvItemError(Exception):
 
 class ItemNotConsumableError(Exception):
     """Raised when the player tries to use a non-consumable item."""
+
     DEFAULT_MSG = "\nYou cannot use that item!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
@@ -125,7 +150,21 @@ class ItemNotConsumableError(Exception):
 
 class ItemNotEquippableError(Exception):
     """Raised when the player tries to equip a non-equippable item."""
+
     DEFAULT_MSG = "\nThe chosen item is not equippable!"
+
+    def __init__(self, msg: str = DEFAULT_MSG) -> None:
+        super().__init__(msg)
+
+
+class InvalidUnequipInputError(Exception):
+    """Raised when the player tries to unequip an invalid item type.
+
+    May occur during the "unequip" command if the player has
+    both a weapon and armour but inputs neither "weapon" nor "armour".
+    """
+
+    DEFAULT_MSG = "\nInvalid input!"
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)

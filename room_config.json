@@ -37,13 +37,15 @@
                     "_type": "Interaction",
                     "_req_item_name": null,
                     "_no_req_item_msg": null,
-                    "_reward": {
-                        "_type": "Weapon",
-                        "_name": "bed leg",
-                        "_room_desc": null,
-                        "_atk": 6
-                    },
                     "_n_uses": 4,
+                    "_reward": [
+                        {
+                            "_type": "Weapon",
+                            "_name": "bed leg",
+                            "_room_desc": null,
+                            "_atk": 6
+                        }
+                    ],
                     "_interact_msg": "\nYou broke one of the bed's legs and took it.",
                     "_depleted_msg": "\nThe bed has no more legs."
                 }
@@ -148,8 +150,8 @@
                 "goblin": {
                     "_type": "Enemy",
                     "_name": "goblin",
-                    "_max_hp": 10,
                     "_hp": 10,
+                    "_max_hp": 10,
                     "_atk": 10,
                     "_defence": 0
                 }
@@ -218,13 +220,15 @@
                     "_type": "Interaction",
                     "_req_item_name": "a big ruby and a piece of chalk",
                     "_no_req_item_msg": "\nPart of the wall is covered in symbols drawn with chalk.\nThey seem incomplete, especially since there's a big,\nempty slot in the middle. You don't have anything that could help, though.",
-                    "_reward": {
-                        "_type": "KeyItem",
-                        "_name": "_doorpass",
-                        "_room_desc": null,
-                        "_n_uses": 1
-                    },
                     "_n_uses": 1,
+                    "_reward": [
+                        {
+                            "_type": "KeyItem",
+                            "_name": "_doorpass",
+                            "_room_desc": null,
+                            "_n_uses": 1
+                        }
+                    ],
                     "_interact_msg": "\nYou notice that the markings on the wall are unfinished runes.\nThe runes circle around an empty slot, shaped like the ruby you found.\nYou complete the runes and insert the gem into the slot.\nThe giant door creaks...",
                     "_depleted_msg": "\nA faint magical aura emanates from the rune markings.\nYou can't do anything more."
                 }
@@ -234,16 +238,16 @@
                 "green orc": {
                     "_type": "Enemy",
                     "_name": "green orc",
-                    "_max_hp": 20,
                     "_hp": 20,
+                    "_max_hp": 20,
                     "_atk": 10,
                     "_defence": 5
                 },
                 "red orc": {
                     "_type": "Enemy",
                     "_name": "red orc",
-                    "_max_hp": 15,
                     "_hp": 15,
+                    "_max_hp": 15,
                     "_atk": 20,
                     "_defence": 2
                 }

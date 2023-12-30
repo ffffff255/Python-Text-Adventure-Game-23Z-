@@ -45,7 +45,7 @@ Perhaps you can escape with it?""",
     },
     {
         "bed": Interaction(
-            Weapon("bed leg", 6),
+            [Weapon("bed leg", 6)],
             """
 You broke one of the bed's legs and took it.""",
             """
@@ -140,7 +140,7 @@ You return to the warm guard room.""",
     },
     {
         "scrawlings": Interaction(
-            KeyItem("_doorpass"),
+            [KeyItem("_doorpass")],
             """
 You notice that the markings on the wall are unfinished runes.
 The runes circle around an empty slot, shaped like the ruby you found.
@@ -157,8 +157,8 @@ empty slot in the middle. You don't have anything that could help, though.""",
         )
     },
     enemies={
-        "green orc": Enemy("green orc", 20, 10, 5),
-        "red orc": Enemy("red orc", 15, 20, 2),
+        "green orc": Enemy("green orc", 20, 20, 10, 5),
+        "red orc": Enemy("red orc", 15, 15, 20, 2),
     },
 )
 
@@ -173,7 +173,6 @@ start_room_name = "dungeon cell"
 
 
 if __name__ == "__main__":
-    # print(json.dumps(room_set, default=vars, indent=4))
     with open("room_config.json", "w") as fh:
         game_config = [start_room_name, room_set]
         json.dump(game_config, fh, default=vars, indent=4)
