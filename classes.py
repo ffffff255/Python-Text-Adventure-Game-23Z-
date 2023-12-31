@@ -23,36 +23,88 @@ class NamedObject:
         return self._name
 
 
-class LimitedUses:
-    """Object that can be used/interacted with n times."""
+class MayHaveLimitedUses:
+    """Object that may have a limited amount of uses."""
 
-    def __init__(self, n_uses: int = 1) -> None:
+    DEFAULT_DEPLETED_MSG = "No more uses left."
+
+    def __init__(self, n_uses: int = None, depleted_msg: str = None) -> None:
         self._n_uses = n_uses
+        self._depleted_msg = depleted_msg
 
     @property
-    def n_uses(self) -> int:
+    def has_limited_uses(self) -> bool:
+        return self._n_uses is not None
+
+    @property
+    def n_uses(self) -> int | None:
         return self._n_uses
 
     def use(self) -> None:
-        """Reduce remaining uses by 1."""
+        """Reduce remaining uses by 1.
+
+        Overridden by the Item class, its subclasses
+        and the Interaction class.
+        """
         self._n_uses -= 1
 
     @property
     def is_depleted(self) -> bool:
         return self._n_uses < 1
 
+    @property
+    def depleted_msg(self) -> str:
+        """String printed when the object loses its last use.
 
-class Item(NamedObject):
+        Default message overridden by the Weapon and Armour subclasses.
+        """
+        if self._depleted_msg is None:
+            return self.DEFAULT_DEPLETED_MSG
+        return self._depleted_msg
+
+
+class Item(NamedObject, MayHaveLimitedUses):
     """Object that can be added to the player's inventory."""
 
-    def __init__(self, name: str, room_desc: str = None) -> None:
-        super().__init__(name)
+    def __init__(
+        self,
+        name: str,
+        room_desc: str = None,
+        n_uses: int = None,
+        use_msg: str = None,
+        depleted_msg: str = None,
+    ) -> None:
+        self._type = "Item"
+        NamedObject.__init__(self, name)
         self._room_desc = room_desc
+        MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
+        self._use_msg = use_msg
+
+    def use(self) -> str:
+        """Reduce remaining uses by 1 and return a use message.
+
+        Default message overridden by the Weapon and Armour classes.
+        """
+        DEFAULT_USE_MSG = f"Used the {self._name}."
+        self._n_uses -= 1
+        if self._use_msg is None:
+            return DEFAULT_USE_MSG
+        return self._use_msg
+
+    @property
+    def n_uses_str(self) -> str:
+        return f"{self._n_uses} use{'' if self._n_uses == 1 else 's'}"
 
     @property
     def inv_name(self) -> str:
-        """String printed to represent the item in the player's inventory."""
-        return f"- {self._name}"
+        """String printed to represent the item in the player's inventory.
+
+        Displays item name and stats.
+        """
+        str_list = [f"- {self._name}"]
+        if self.has_limited_uses:
+            str_list.append(f" ({self.n_uses_str})")
+        return "".join(str_list)
 
     @property
     def room_desc(self) -> str:
@@ -63,85 +115,123 @@ class Item(NamedObject):
         return self._room_desc
 
 
-class KeyItem(Item, LimitedUses):
-    """Item that may be required by interactions/connections/containers."""
-
-    def __init__(
-        self, name: str, n_uses: int = 1, room_desc: str = None
-    ) -> None:
-        self._type = "KeyItem"
-        Item.__init__(self, name, room_desc)
-        LimitedUses.__init__(self, n_uses)
-
-    @property
-    def inv_name(self) -> str:
-        """String printed to represent the item in the player's inventory.
-
-        Displays item name, type and amount of uses.
-        """
-        str1 = f"- {self._name} (Key Item,"
-        str2 = f" {self._n_uses} use{'' if self._n_uses == 1 else 's'})"
-        return str1 + str2
-
-
 class Weapon(Item):
     """Item that can be equipped to increase attack power."""
 
-    def __init__(self, name: str, atk: int, room_desc: str = None) -> None:
+    DEFAULT_DEPLETED_MSG = "Your weapon's broken."
+
+    def __init__(
+        self,
+        name: str,
+        atk: int,
+        room_desc: str = None,
+        n_uses: int = None,
+        use_msg: str = None,
+        depleted_msg: str = None,
+    ) -> None:
         self._type = "Weapon"
-        super().__init__(name, room_desc)
         self._atk = atk
+        super().__init__(name, room_desc, n_uses, use_msg, depleted_msg)
+        self._type = "Weapon"
 
     @property
     def atk(self) -> int:
         """Amount of damage dealt to enemy upon attack."""
         return self._atk
 
+    def use(self) -> str:
+        """Reduce remaining uses by 1 and return a use message."""
+        DEFAULT_USE_MSG = f"Your {self._name} lost 1 durability."
+        self._n_uses -= 1
+        if self._use_msg is None:
+            return DEFAULT_USE_MSG
+        return self._use_msg
+
+    @property
+    def n_uses_str(self) -> str:
+        return f"{self._n_uses} durability"
+
     @property
     def inv_name(self) -> str:
         """String printed to represent the item in the player's inventory.
 
-        Displays item name, type and ATK modifier.
+        Displays item name, type, ATK value and (potentially) amount of uses.
         """
-        return f"- {self._name} (Weapon: {self._atk} ATK)"
+        str_list = [f"- {self._name} (Weapon: {self._atk} ATK"]
+        if self.has_limited_uses:
+            str_list.append(f", {self.n_uses_str}")
+        str_list.append(")")
+        return "".join(str_list)
 
 
 class Armour(Item):
     """Item that can be equipped to increase defence."""
 
-    def __init__(self, name: str, defence: int, room_desc: str = None) -> None:
+    DEFAULT_DEPLETED_MSG = "Your armour's broken."
+
+    def __init__(
+        self,
+        name: str,
+        defence: int,
+        room_desc: str = None,
+        n_uses: int = None,
+        use_msg: str = None,
+        depleted_msg: str = None,
+    ) -> None:
         self._type = "Armour"
-        super().__init__(name, room_desc)
         self._defence = defence
+        super().__init__(name, room_desc, n_uses, use_msg, depleted_msg)
+        self._type = "Armour"
 
     @property
     def defence(self) -> int:
         """Reduces damage taken by a flat value."""
         return self._defence
 
+    def use(self) -> str:
+        """Reduce remaining uses by 1 and return a use message."""
+        DEFAULT_USE_MSG = f"Your {self._name} lost 1 durability."
+        self._n_uses -= 1
+        if self._use_msg is None:
+            return DEFAULT_USE_MSG
+        return self._use_msg
+
+    @property
+    def n_uses_str(self) -> str:
+        return f"{self._n_uses} durability"
+
     @property
     def inv_name(self) -> str:
         """String printed to represent the item in the player's inventory.
 
-        Displays item name, type and DEF bonus.
+        Displays item name, type, DEF value and (potentially) amount of uses.
         """
-        return f"- {self._name} (Armour: {self._defence} DEF)"
+        str_list = [f"- {self._name} (Armour: {self._defence} DEF"]
+        if self.has_limited_uses:
+            str_list.append(f", {self.n_uses_str}")
+        str_list.append(")")
+        return "".join(str_list)
 
 
-class HealingItem(Item, LimitedUses):
-    """Item that can be used to restore HP."""
+class HealingItem(Item):
+    """Item that can be used to restore HP.
+
+    Default n_uses is 1 (overrides Item's default None).
+    """
 
     def __init__(
         self,
         name: str,
         heal_val: int = None,
         n_uses: int = 1,
+        use_msg: str = None,
+        depleted_msg: str = None,
         room_desc: str = None,
     ) -> None:
         self._type = "HealingItem"
-        Item.__init__(self, name, room_desc)
-        LimitedUses.__init__(self, n_uses)
         self._heal_val = heal_val
+        super().__init__(name, room_desc, n_uses, use_msg, depleted_msg)
+        self._type = "HealingItem"
 
     @property
     def heal_val(self) -> int:
@@ -152,38 +242,52 @@ class HealingItem(Item, LimitedUses):
     def inv_name(self) -> str:
         """String printed to represent the item in the player's inventory.
 
-        Displays item name, type and amount of uses.
+        Displays item name, type, heal value and (potentially) amount of uses.
         """
         if self._heal_val:
-            str1 = f"- {self._name} (Consumable: +{self._heal_val} HP,"
+            str_list = [f"- {self._name} (Healing Item: +{self._heal_val} HP"]
         else:
-            str1 = f"- {self._name} (Consumable: full heal,"
-        str2 = f" {self._n_uses} use{'' if self._n_uses == 1 else 's'})"
-        return str1 + str2
+            str_list = [f"- {self._name} (Healing Item: Full Heal"]
+        if self.has_limited_uses:
+            str_list.append(f", {self.n_uses_str}")
+        str_list.append(")")
+        return "".join(str_list)
 
 
-class MayRequireItem:
-    """Object that may require a key item to open/interact with it."""
+class MayRequireItems:
+    """Object that may require some items to open/interact with it."""
 
     def __init__(
         self,
-        req_item_name: str = None,
+        req_item_names: list[str] = None,
         no_req_item_msg: str = None,
     ) -> None:
-        self._req_item_name = req_item_name
+        self._req_item_names = req_item_names if req_item_names else []
         self._no_req_item_msg = no_req_item_msg
 
     @property
-    def req_item_name(self) -> str:
-        return self._req_item_name
+    def req_item_names(self) -> list[str]:
+        return self._req_item_names
 
     @property
     def no_req_item_msg(self) -> str:
-        """String printed when the player doesn't have the req item."""
+        """String printed when the player doesn't have the req items."""
         return self._no_req_item_msg
 
+    @property
+    def is_locked(self) -> bool:
+        return len(self._req_item_names) > 0
 
-class Container(NamedObject, MayRequireItem):
+    def unlock(self) -> None:
+        """Remove item requirement.
+
+        Used when the player moves through/searches/interacts with the object
+        with the required items.
+        """
+        self._req_item_names = []
+
+
+class Container(NamedObject, MayRequireItems):
     """Object that contains items and can be searched by the player.
 
     Searching it moves its contents to the player's inventory.
@@ -192,16 +296,16 @@ class Container(NamedObject, MayRequireItem):
     def __init__(
         self,
         name: str,
-        contents: list[Item] = None,
+        contents: list[Item],
         search_msg: str = None,
-        req_item_name: str = None,
+        req_item_names: list[str] = None,
         no_req_item_msg: str = None,
     ) -> None:
         self._type = "Container"
         NamedObject.__init__(self, name)
-        MayRequireItem.__init__(self, req_item_name, no_req_item_msg)
-        self._contents = contents if contents else []
+        self._contents = contents
         self._search_msg = search_msg
+        MayRequireItems.__init__(self, req_item_names, no_req_item_msg)
 
     @property
     def contents(self) -> list[Item]:
@@ -231,45 +335,40 @@ class Container(NamedObject, MayRequireItem):
         return len(self._contents) == 0
 
 
-class Interaction(MayRequireItem, LimitedUses):
-    """Object that can be interacted with a limited amount of times.
+class Interaction(MayRequireItems, MayHaveLimitedUses):
+    """Object that can be interacted with to receive a reward.
 
-    Interacting with it grants the player a reward.
+    Default n_uses is 1 (overrides MayHaveLimitedUses' default None).
     """
 
     def __init__(
         self,
         reward: list[Item],
-        interact_msg: str,
+        success_msg: str,
         depleted_msg: str,
-        n_uses: int = 1,
-        req_item_name: str = None,
+        req_item_names: list[str] = None,
         no_req_item_msg: str = None,
+        n_uses: int = 1,
     ):
         self._type = "Interaction"
-        MayRequireItem.__init__(self, req_item_name, no_req_item_msg)
-        LimitedUses.__init__(self, n_uses)
         self._reward = reward
-        self._interact_msg = interact_msg
+        self._success_msg = success_msg
         self._depleted_msg = depleted_msg
+        MayRequireItems.__init__(self, req_item_names, no_req_item_msg)
+        MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
 
     @property
     def reward(self) -> list[Item]:
         """Items given to the player upon interaction."""
         return self._reward
 
-    @property
-    def interact_msg(self) -> str:
-        """String printed when the player interacts with the object."""
-        return self._interact_msg
-
-    @property
-    def depleted_msg(self) -> str:
-        """String printed when the object no longer has any uses left."""
-        return self._depleted_msg
+    def use(self) -> str:
+        """Reduce remaining uses by 1 and return a use message."""
+        self._n_uses -= 1
+        return self._success_msg
 
 
-class Connection(MayRequireItem):
+class Connection(MayRequireItems):
     """Object that serves as a link between two rooms.
 
     Targeting it with the "move" command sets the current room
@@ -279,25 +378,17 @@ class Connection(MayRequireItem):
     def __init__(
         self,
         next_room_name: str,
-        req_item_name: str = None,
+        req_item_names: list[str] = None,
         no_req_item_msg: str = None,
     ) -> None:
         self._type = "Connection"
-        super().__init__(req_item_name, no_req_item_msg)
         self._next_room_name = next_room_name
+        super().__init__(req_item_names, no_req_item_msg)
 
     @property
     def next_room_name(self) -> str:
         """Name of the room the connection leads to."""
         return self._next_room_name
-
-    def open(self) -> None:
-        """Remove KeyItem requirement.
-
-        Used when the player first passes through the connection
-        with the required item.
-        """
-        self._req_item_name = None
 
 
 class Enemy(NamedObject):
@@ -337,9 +428,7 @@ class Enemy(NamedObject):
         and potentially the enemy's death.
         """
         dmg_taken = dmg - self._defence
-        str_list = [
-            f"\nThe {self._name} took {dmg_taken} damage!",
-        ]
+        str_list = [f"\nThe {self._name} took {dmg_taken} damage!"]
         self._hp -= dmg_taken
         if self._hp < 0:
             str_list.append(f"The {self._name} died!")
@@ -352,12 +441,11 @@ class Enemy(NamedObject):
         return self._hp < 1
 
 
-class Room(NamedObject):
+class Room:
     """Class for dungeon rooms."""
 
     def __init__(
         self,
-        name: str,
         introduction: str,
         description: str,
         returnal: str,
@@ -369,7 +457,6 @@ class Room(NamedObject):
         explored: bool = False,
     ) -> None:
         self._type = "Room"
-        super().__init__(name)
         self._introduction = introduction
         self._description = description
         self._returnal = returnal
@@ -385,7 +472,7 @@ class Room(NamedObject):
         """String printed when the player enters the room.
 
         Returns different values depending on whether the
-        player has already been in the room and left it.
+        player has already been in the room and left it or not.
         """
         if self._explored:
             return self._returnal
@@ -510,6 +597,18 @@ class Player:
     def inv_item_names(self) -> list[str]:
         return [item.name for item in self._inv]
 
+    def get_inv_item(
+        self, item_name: str, return_index: bool = False
+    ) -> Item | tuple[Item, int]:
+        """Return item object from inventory with the given name.
+
+        Optionally may also return the item's index.
+        """
+        item_index = self.inv_item_names.index(item_name)
+        if return_index:
+            return self._inv[item_index], item_index
+        return self._inv[item_index]
+
     def add_to_inv(self, item: Item) -> None:
         self._inv.append(item)
 
@@ -528,6 +627,7 @@ class Player:
 
     @property
     def weapon(self) -> Weapon:
+        """Equipped weapon object."""
         return self._inv[self._weapon_index]
 
     @property
@@ -556,6 +656,7 @@ class Player:
 
     @property
     def armour(self) -> Armour:
+        """Equipped armour object."""
         return self._inv[self._armour_index]
 
     @property
@@ -566,13 +667,18 @@ class Player:
         else:
             return self._unarmoured_def
 
+    @property
+    def equipment_status(self) -> tuple[bool, bool]:
+        """Tuple indicating equipped item types."""
+        return self.has_weapon, self.has_armour
+
     def remove_from_inv(self, item: Item) -> None:
         """Remove an item from the player's inventory.
 
         Requires updating the equipped item indexes
         to avoid having them point to wrong items.
         """
-        match (self.has_weapon, self.has_armour):
+        match self.equipment_status:
             case (False, False):
                 self._inv.remove(item)
             case (True, False):
@@ -610,10 +716,14 @@ class Player:
         dmg_taken = dmg - self.defence
         if dmg_taken < 0:
             dmg_taken = 0
-        str_list = [
-            f"You took {dmg_taken} damage!",
-        ]
+        str_list = [f"You took {dmg_taken} damage!"]
         self._hp -= dmg_taken
+        if self.has_armour and self.armour.has_limited_uses:
+            str_list.append(self.armour.use())
+            if self.armour.is_depleted:
+                str_list.append(self.armour.depleted_msg)
+                self.remove_from_inv(self.armour)
+                self._armour_index = None
         if self._hp < 0:
             str_list.append("You died!")
         message = "\n".join(str_list)
@@ -634,17 +744,39 @@ class CustomDecoder(json.JSONDecoder):
             return obj
         type = obj["_type"]
         match type:
-            case "KeyItem":
-                return KeyItem(obj["_name"], obj["_n_uses"], obj["_room_desc"])
+            case "Item":
+                return Item(
+                    obj["_name"],
+                    obj["_room_desc"],
+                    obj["_n_uses"],
+                    obj["_use_msg"],
+                    obj["_depleted_msg"],
+                )
             case "Weapon":
-                return Weapon(obj["_name"], obj["_atk"], obj["_room_desc"])
+                return Weapon(
+                    obj["_name"],
+                    obj["_atk"],
+                    obj["_room_desc"],
+                    obj["_n_uses"],
+                    obj["_use_msg"],
+                    obj["_depleted_msg"],
+                )
             case "Armour":
-                return Armour(obj["_name"], obj["_defence"], obj["_room_desc"])
+                return Armour(
+                    obj["_name"],
+                    obj["_defence"],
+                    obj["_room_desc"],
+                    obj["_n_uses"],
+                    obj["_use_msg"],
+                    obj["_depleted_msg"],
+                )
             case "HealingItem":
                 return HealingItem(
                     obj["_name"],
                     obj["_heal_val"],
                     obj["_n_uses"],
+                    obj["_use_msg"],
+                    obj["_depleted_msg"],
                     obj["_room_desc"],
                 )
             case "Container":
@@ -652,22 +784,22 @@ class CustomDecoder(json.JSONDecoder):
                     obj["_name"],
                     obj["_contents"],
                     obj["_search_msg"],
-                    obj["_req_item_name"],
+                    obj["_req_item_names"],
                     obj["_no_req_item_msg"],
                 )
             case "Interaction":
                 return Interaction(
                     obj["_reward"],
-                    obj["_interact_msg"],
+                    obj["_success_msg"],
                     obj["_depleted_msg"],
-                    obj["_n_uses"],
-                    obj["_req_item_name"],
+                    obj["_req_item_names"],
                     obj["_no_req_item_msg"],
+                    obj["_n_uses"],
                 )
             case "Connection":
                 return Connection(
                     obj["_next_room_name"],
-                    obj["_req_item_name"],
+                    obj["_req_item_names"],
                     obj["_no_req_item_msg"],
                 )
             case "Enemy":
@@ -680,7 +812,6 @@ class CustomDecoder(json.JSONDecoder):
                 )
             case "Room":
                 return Room(
-                    obj["_name"],
                     obj["_introduction"],
                     obj["_description"],
                     obj["_returnal"],

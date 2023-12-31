@@ -1,8 +1,9 @@
-- implement the combat system, make it more interesting than "pick an enemy to attack"?:
++ implement the combat system, make it more interesting than "pick an enemy to attack"?:
     + implement the Enemy class
     + add consumable items (for the "use item" command)
     + add enemy list to combat
 - add key item requirement for Interactions and other MayRequireItem objects
+- allow MayRequireItem objects to require items that aren't necessarily KeyItems with limited uses
 - implement reading/writing to files (json is probably the best choice):
     + create a json encoder/decoder
     + implement the game config from file system (probably shouldn't be overwritten by save file)
@@ -16,4 +17,7 @@
 - documentation:
     + docstrings
     - final README.md
+- restructurise classes and commands files:
+    - divide classes into class groups (item types, room content types, character types)
+    - move functions that aren't directly called through player commands to a separate functions file
 

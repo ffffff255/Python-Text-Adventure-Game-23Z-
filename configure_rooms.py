@@ -9,14 +9,13 @@ from classes import (
     Weapon,
     Armour,
     HealingItem,
-    KeyItem,
     Enemy,
     Item,
+    Player,
 )
 
 
 dungeon_cell = Room(
-    "dungeon cell",
     """
 You wake up in a cold, dark room. A thin beam of moonlight shines through
 a tiny, barred window, giving you just enough light to see anything.""",
@@ -29,7 +28,7 @@ You return to the cold, dark dungeon cell.""",
     {
         "door": Connection(
             "corridor",
-            "cell door key",
+            ["cell door key"],
             """
 The door is locked. You don't have a key.""",
         )
@@ -37,7 +36,7 @@ The door is locked. You don't have a key.""",
     {
         "bed": Container(
             "bed",
-            [KeyItem("cell door key")],
+            [Item("cell door key", n_uses=1)],
             """
 You found a key under the bed.
 Perhaps you can escape with it?""",
@@ -45,23 +44,22 @@ Perhaps you can escape with it?""",
     },
     {
         "bed": Interaction(
-            [Weapon("bed leg", 6)],
+            [Weapon("bed leg", 6, n_uses=2)],
             """
 You broke one of the bed's legs and took it.""",
             """
 The bed has no more legs.""",
-            4,
+            n_uses=4,
         )
     },
     {
         "handcuffs": Armour(
-            "handcuffs", 1, "a pair of [handcuffs] in the corner"
+            "handcuffs", 1, "a pair of [handcuffs] in the corner", 1
         ),
         "apple": HealingItem("apple", 10, room_desc="an [apple] on the bed"),
     },
 )
 corridor = Room(
-    "corridor",
     """
 You manage to get out of the cell.
 All you see is a long, dark corridor.""",
@@ -76,11 +74,16 @@ You return to the long corridor.""",
     {
         "door": Connection("dungeon cell"),
         "right": Connection("armoury"),
-        "forward": Connection("guard room"),
+        "forward": Connection(
+            "guard room",
+            ["axe"],
+            """
+The door leading forward is boarded up.
+You reckon you could get through, if only you had an axe...""",
+        ),
     },
 )
 armoury = Room(
-    "armoury",
     """
 You enter a room with mostly empty armour stands and weapon racks.
 There is also a goblin inside the room.
@@ -94,21 +97,20 @@ There are no [door]s except the one through which you came in here.""",
 You return to the armoury.
 The goblin's corpse is rotting on the ground.""",
     {"door": Connection("corridor")},
-    {"goblin": Container("goblin", [KeyItem("silver key")])},
+    {"goblin": Container("goblin", [Item("silver key", n_uses=1)])},
     items={
         "brigandine": Armour(
             "brigandine", 5, "a [brigandine] hanging on one of the stands"
         ),
-        "shortsword": Weapon(
-            "shortsword",
+        "axe": Weapon(
+            "axe",
             10,
-            "a [shortsword] leaning against the wall in a corner",
+            "an [axe] leaning against the wall in a corner",
         ),
     },
     enemies={"goblin": Enemy("goblin")},
 )
 guard_room = Room(
-    "guard room",
     """
 You enter a large, mostly empty room with a bonfire in the middle.
 Two orcs are sitting near the bonfire.
@@ -128,19 +130,20 @@ You return to the warm guard room.""",
         "chest": Container(
             "chest",
             [
-                KeyItem("a big ruby and a piece of chalk"),
+                Item("a big ruby", n_uses=1),
+                Item("a piece of chalk", n_uses=1),
                 Item("a blood-stained note"),
             ],
-            req_item_name="silver key",
+            req_item_names=["silver key"],
             no_req_item_msg="\nThe chest is locked. You don't have the key.",
         ),
         "bodies": Container(
-            "bodies", [HealingItem("carrot", 15), Weapon("battleaxe", 15)]
+            "bodies", [HealingItem("carrot", 15), Weapon("greatsword", 15)]
         ),
     },
     {
         "scrawlings": Interaction(
-            [KeyItem("_doorpass")],
+            [Item("_exitpass", n_uses=1)],
             """
 You notice that the markings on the wall are unfinished runes.
 The runes circle around an empty slot, shaped like the ruby you found.
@@ -149,8 +152,8 @@ The giant door creaks...""",
             """
 A faint magical aura emanates from the rune markings.
 You can't do anything more.""",
-            req_item_name="a big ruby and a piece of chalk",
-            no_req_item_msg="""
+            ["a big ruby", "a piece of chalk"],
+            """
 Part of the wall is covered in symbols drawn with chalk.
 They seem incomplete, especially since there's a big,
 empty slot in the middle. You don't have anything that could help, though.""",
@@ -168,15 +171,15 @@ room_set = {
     "armoury": armoury,
     "guard room": guard_room,
 }
-
 start_room_name = "dungeon cell"
+initial_player_state = Player()
 
 
-def main():
+def create_config_file(json_indent=None) -> None:
     with open("room_config.json", "w") as fh:
-        game_config = [start_room_name, room_set]
-        json.dump(game_config, fh, default=vars, indent=4)
+        game_config = [initial_player_state, start_room_name, room_set]
+        json.dump(game_config, fh, default=vars, indent=json_indent)
 
 
 if __name__ == "__main__":
-    main()
+    create_config_file(4)

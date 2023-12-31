@@ -1,7 +1,9 @@
 """Functions used to execute player commands."""
 
+from copy import copy
 import config
 from classes import (
+    MayRequireItems,
     Connection,
     Container,
     Interaction,
@@ -16,8 +18,8 @@ import errors
 def get_player_command() -> str:
     """Return command inputted by the player.
 
-    Raise error if the command isn't included in the game's
-    set of out-of-combat commands.
+    Raise InvalidCommandError if the command isn't included
+    in the game's set of out-of-combat commands.
     Called outside of combat, while the game is on.
     """
     player_command = input("\nWhat do you do?\n")
@@ -26,15 +28,26 @@ def get_player_command() -> str:
     return player_command
 
 
+def get_combat_command() -> str:
+    """Return command inputted by the player.
+
+    Raise InvalidCommandError if the command isn't included
+    in the game's set of combat commands.
+    Called during combat.
+    """
+    combat_command = input("\nYour turn, what do you do?\n")
+    if combat_command not in COMBAT_COMMANDS:
+        raise errors.InvalidCommandError
+    return combat_command
+
+
 def exit_the_game() -> None:
     config.game_on = False
 
 
 def help() -> str:
     """Print and return a list of commands usable outside of combat."""
-    str_list = [
-        "\nCommand list:",
-    ]
+    str_list = ["\nCommand list:"]
     for command in COMMANDS:
         str_list.append(f"- {command}")
     message = "\n".join(str_list)
@@ -44,27 +57,12 @@ def help() -> str:
 
 def combat_help() -> str:
     """Print and return a list of commands usable in combat."""
-    str_list = [
-        "\nCombat command list:",
-    ]
+    str_list = ["\nCombat command list:"]
     for command in COMBAT_COMMANDS:
         str_list.append(f"- {command}")
     message = "\n".join(str_list)
     print(message)
     return message
-
-
-def get_combat_command() -> str:
-    """Return command inputted by the player.
-
-    Raise error if the command isn't included in the game's
-    set of combat commands.
-    Called during combat.
-    """
-    combat_command = input("\nYour turn, what do you do?\n")
-    if combat_command not in COMBAT_COMMANDS:
-        raise errors.InvalidCommandError
-    return combat_command
 
 
 def combat() -> bool:
@@ -83,14 +81,14 @@ def combat() -> bool:
         player_turn = True
         while player_turn:
             try:
-                combat_command = get_combat_command()
+                cmd = get_combat_command()
             except Exception as e:
                 print(e)
             else:
-                exception = COMBAT_COMMANDS.get(combat_command)()
+                ret_val = COMBAT_COMMANDS.get(cmd)()
                 if not config.game_on:
                     return
-                if combat_command in COMBAT_MOVES and not exception:
+                if cmd in COMBAT_MOVES and not isinstance(ret_val, Exception):
                     player_turn = False
         for enemy in config.current_room.enemies.values():
             print(f"The {enemy.name} attacks!")
@@ -117,56 +115,77 @@ def move_to_room(room_name: str) -> str:
     return message
 
 
-def get_move_input() -> tuple[Connection, str]:
-    """Return connection inputted by the player and its key item name.
+def get_move_input() -> Connection:
+    """Return connection inputted by the player and its req item names.
 
     Raise InvalidDirectionError if the input doesn't match
     the current room's connection names.
-    Raise MissingKeyItemError if the connection isn't open
-    and the player doesn't have the required key item.
     """
     direction = input("Where would you like to go?\n")
     if direction not in config.current_room.connection_names:
         raise errors.InvalidDirectionError
-    connection = config.current_room.connections[direction]
-    key_item_name = connection.req_item_name
-    if key_item_name and key_item_name not in config.player.inv_item_names:
-        raise errors.MissingKeyItemError(connection.no_req_item_msg)
-    return connection, key_item_name
+    return config.current_room.connections[direction]
+
+
+def check_req_items(obj: MayRequireItems) -> None:
+    """Check if the player is able to fulfill the object's item requirements.
+
+    Create a copy of the player for the check so that the player
+    doesn't lose their limited use items after a failed check.
+    Raise MissingKeyItemError if the object is locked
+    and the player doesn't have the required items.
+    """
+    req_item_names = obj.req_item_names
+    player_copy = copy(config.player)
+    for item_name in req_item_names:
+        if item_name not in player_copy.inv_item_names:
+            raise errors.MissingKeyItemError(obj.no_req_item_msg)
+        item = player_copy.get_inv_item(item_name)
+        if item.has_limited_uses:
+            item.use()
+            if item.is_depleted:
+                player_copy.remove_from_inv(item)
+
+
+def unlock_if_locked(obj: MayRequireItems) -> None:
+    """Unlock a MayRequireItems object if it's locked.
+
+    Use consumable required items and print messages signaling their usage.
+    """
+    if obj.is_locked:
+        for item_name in obj.req_item_names:
+            item = config.player.get_inv_item(item_name)
+            if item.has_limited_uses:
+                print(f"({item.use()})")
+                if item.is_depleted:
+                    print(f"({item.depleted_msg})")
+                    config.player.remove_from_inv(item)
+                else:
+                    print(f"(Remaining uses: {item.n_uses})")
+        obj.unlock()
 
 
 def move() -> None | Exception:
     """Prompt input and move the player to another room.
 
     Set the current room to the chosen connection's next room,
-    if the player has the required item or the connection is open.
+    if the player has the required item or the connection is unlocked.
     Print and return an exception object if an exception occurs.
     """
     try:
-        connection, key_item_name = get_move_input()
+        connection = get_move_input()
+        check_req_items(connection)
     except Exception as e:
         print(e)
         return e
-    if key_item_name:
-        connection.open()
-        item_index = config.player.inv_item_names.index(key_item_name)
-        item = config.player.inv[item_index]
-        item.use()
-        print(f"(Used the {key_item_name}.)")
-        if item.is_depleted:
-            print("(No more uses left.)")
-            config.player.remove_from_inv(item)
-        else:
-            print(f"(Remaining uses: {item.n_uses})")
+    unlock_if_locked(connection)
     config.current_room.mark_as_explored()
     move_to_room(connection.next_room_name)
 
 
 def enemies() -> str:
     """Print and return a list of enemy names and HP values."""
-    str_list = [
-        "\nEnemies:",
-    ]
+    str_list = ["\nEnemies:"]
     for enemy in config.current_room.enemies.values():
         str_list.append(f"- {enemy.name} ({enemy.hp}/{enemy.max_hp} HP)")
     message = "\n".join(str_list)
@@ -243,7 +262,7 @@ def pick_up() -> None | Exception:
 
 
 def get_search_input() -> Container:
-    """Return container inputted by the player.
+    """Return container inputted by the player and its key item name.
 
     Raise InvalidContainerError if the inputted name
     doesn't match the current room's container names.
@@ -268,9 +287,11 @@ def search() -> None | Exception:
     """
     try:
         container = get_search_input()
+        check_req_items(container)
     except Exception as e:
         print(e)
         return e
+    unlock_if_locked(container)
     print(container.search_msg)
     for item in container.contents:
         config.player.add_to_inv(item)
@@ -302,19 +323,15 @@ def interact() -> None | Exception:
     """
     try:
         interaction = get_interact_input()
+        check_req_items(interaction)
     except Exception as e:
         print(e)
         return e
+    unlock_if_locked(interaction)
     print(interaction.interact_msg)
     for item in interaction.reward:
         config.player.add_to_inv(item)
     interaction.use()
-
-
-def get_inv_item(item_name: str) -> Item:
-    """Return an item from the player's inventory with the given name."""
-    item_index = config.player.inv_item_names.index(item_name)
-    return config.player.inv[item_index]
 
 
 def get_use_item_input() -> HealingItem:
@@ -325,15 +342,20 @@ def get_use_item_input() -> HealingItem:
     the player's inventory's item names.
     Raise ItemNotConsumableError if the inputted item
     isn't consumable.
+    Remove item from inventory and raise DepletedConsumableError
+    if the item is depleted.
     """
     if not config.player.inv:
         raise errors.EmptyInventoryError
     item_name = input("Which item would you like to use?\n")
     if item_name not in config.player.inv_item_names:
         raise errors.InvalidInvItemError
-    item = get_inv_item(item_name)
+    item = config.player.get_inv_item(item_name)
     if not isinstance(item, HealingItem):
         raise errors.ItemNotConsumableError
+    if item.is_depleted:
+        config.player.remove_from_inv(item)
+        raise errors.DepletedConsumableError
     return item
 
 
@@ -363,9 +385,7 @@ def use_item() -> None | Exception:
 
 def show_inventory() -> str:
     """Print and return the player's inventory, except hidden items."""
-    str_list = [
-        "\nYour items:",
-    ]
+    str_list = ["\nYour items:"]
     i = 0
     for item in config.player.inv:
         if item.name[0] != "_":
@@ -399,8 +419,7 @@ def get_equip_input() -> tuple[Item, int]:
     item_name = input("Which item would you like to equip?\n")
     if item_name not in config.player.inv_item_names:
         raise errors.InvalidInvItemError
-    item_index = config.player.inv_item_names.index(item_name)
-    item = config.player.inv[item_index]
+    item, item_index = config.player.get_inv_item(item_name, True)
     if not isinstance(item, (Weapon, Armour)):
         raise errors.ItemNotEquippableError
     return item, item_index
@@ -452,11 +471,10 @@ def check_equipped_items() -> tuple[bool, bool]:
 
     Raise NoEquippedItemsError if the player has no equipped items.
     """
-    player = config.player
-    result = (player.has_weapon, player.has_armour)
-    if result == (False, False):
+    equipment_status = config.player.equipment_status
+    if equipment_status == (False, False):
         raise errors.NoEquippedItemsError
-    return result
+    return equipment_status
 
 
 def unequip() -> None | Exception:
@@ -467,8 +485,8 @@ def unequip() -> None | Exception:
     Print and return an exception object if an exception occurs.
     """
     try:
-        equipped_items_check = check_equipped_items()
-        match equipped_items_check:
+        equipment_status = check_equipped_items()
+        match equipment_status:
             case (True, False):
                 unequip_weapon()
             case (False, True):
@@ -487,9 +505,7 @@ def unequip() -> None | Exception:
 
 def stats() -> str:
     """Print and return player HP, ATK, DEF and equipped items."""
-    str_list = [
-        f"\nYour health: {config.player.hp}/{config.player.max_hp}HP",
-    ]
+    str_list = [f"\nYour health: {config.player.hp}/{config.player.max_hp}HP"]
     if config.player.has_weapon:
         weapon_str = f"Your weapon: {config.player.weapon.name} "
     else:
@@ -536,5 +552,5 @@ COMBAT_COMMANDS = {
 }
 """Commands usable in combat."""
 
-COMBAT_MOVES = {"attack", "use", "equip", "unequip"}
+COMBAT_MOVES = {"attack", "use"}
 """Commands which end the player's turn."""

@@ -3,8 +3,7 @@
 from classes import (
     DEFAULT_PLAYER_ATK,
     DEFAULT_PLAYER_DEF,
-    LimitedUses,
-    KeyItem,
+    MayHaveLimitedUses,
     Weapon,
     Armour,
     HealingItem,
@@ -18,7 +17,7 @@ from classes import (
 
 
 def test_use_object():
-    obj = LimitedUses(2)
+    obj = MayHaveLimitedUses(2)
     obj.use()
     assert obj.n_uses == 1
     assert obj.is_depleted is False
@@ -28,12 +27,12 @@ def test_use_object():
 
 
 def test_key_item_inv_name():
-    item = KeyItem("double key", 2)
-    assert item.inv_name == "- double key (Key Item, 2 uses)"
+    item = Item("double key", n_uses=2)
+    assert item.inv_name == "- double key (2 uses)"
     item.use()
-    assert item.inv_name == "- double key (Key Item, 1 use)"
+    assert item.inv_name == "- double key (1 use)"
     item.use()
-    assert item.inv_name == "- double key (Key Item, 0 uses)"
+    assert item.inv_name == "- double key (0 uses)"
 
 
 def test_weapon_inv_name():
@@ -48,18 +47,14 @@ def test_armour_inv_name():
 
 def test_healing_item_inv_name():
     item1 = HealingItem("potion", 25, 2)
-    item2 = HealingItem("full heal potion")
-    assert item1.inv_name == "- potion (Consumable: +25 HP, 2 uses)"
-    assert (
-        item2.inv_name == "- full heal potion (Consumable: full heal, 1 use)"
-    )
+    item2 = HealingItem("super potion")
+    assert item1.inv_name == "- potion (Healing Item: +25 HP, 2 uses)"
+    assert item2.inv_name == "- super potion (Healing Item: Full Heal, 1 use)"
 
     item1.use()
     item2.use()
-    assert item1.inv_name == "- potion (Consumable: +25 HP, 1 use)"
-    assert (
-        item2.inv_name == "- full heal potion (Consumable: full heal, 0 uses)"
-    )
+    assert item1.inv_name == "- potion (Healing Item: +25 HP, 1 use)"
+    assert item2.inv_name == "- super potion (Healing Item: Full Heal, 0 uses)"
 
 
 def test_containers():
@@ -75,7 +70,7 @@ def test_containers():
 In the chest you find:
 - sword (Weapon: 6 ATK)
 - plate armour (Armour: 20 DEF)
-- potion (Consumable: +50 HP, 1 use)"""
+- potion (Healing Item: +50 HP, 1 use)"""
 
     container2 = Container(
         "bag",
@@ -94,19 +89,19 @@ You opened the bag. There's a cat inside."""
 
 
 def test_connections():
-    connection1 = Connection("next room", "key")
+    connection1 = Connection("next room", ["key"])
     connection2 = Connection(
-        "ascension", "_worthiness", "\nYou aren't worthy."
+        "ascension", ["_worthiness"], "\nYou aren't worthy."
     )
     assert connection1.no_req_item_msg is None
     assert connection2.no_req_item_msg == "\nYou aren't worthy."
-    assert connection1.req_item_name == "key"
-    assert connection2.req_item_name == "_worthiness"
+    assert connection1.req_item_names == ["key"]
+    assert connection2.req_item_names == ["_worthiness"]
 
-    connection1.open()
-    connection2.open()
-    assert connection1.req_item_name is None
-    assert connection2.req_item_name is None
+    connection1.unlock()
+    connection2.unlock()
+    assert connection1.req_item_names == []
+    assert connection2.req_item_names == []
 
 
 def test_enemy_take_dmg():
@@ -126,7 +121,6 @@ def test_enemy_take_dmg():
 
 def test_room_messages():
     room = Room(
-        "arena",
         "\nYou enter an arena.",
         "\nThe arena is mostly empty.",
         "\nYou return to the arena.",
@@ -167,7 +161,6 @@ There are no items in the room."""
 
 def test_room_remove_enemy():
     room = Room(
-        "arena",
         "\nYou enter an arena. Skeletons rise to fight you.",
         "\nThe arena is now littered with broken bones.",
         "\nYou return to your place of valiant victory.",

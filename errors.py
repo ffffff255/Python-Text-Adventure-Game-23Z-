@@ -177,3 +177,16 @@ class NoEquippedItemsError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+
+
+class DepletedConsumableError(Exception):
+    """Raised when the player tries to use a depleted consumable item.
+
+    Something unusual must have happened for that error to occur,
+    most likely setting the item's uses below 1 in the room config.
+    """
+
+    DEFAULT_MSG = "\nThe chosen item has no more uses left!"
+
+    def __init__(self, msg: str = DEFAULT_MSG) -> None:
+        super().__init__(msg)
