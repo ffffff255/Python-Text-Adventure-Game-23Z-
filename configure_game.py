@@ -1,6 +1,9 @@
-"""File used to conveniently configure dungeon rooms."""
+"""File used to conveniently configure dungeon rooms.
 
-import json
+Running it makes the config file easily readable.
+"""
+
+from json import dump
 from classes.character_classes import Enemy, Player
 from classes.dungeon_content_classes import (
     Room,
@@ -12,6 +15,7 @@ from classes.item_classes import Weapon, Armour, HealingItem, Item
 
 
 dungeon_cell = Room(
+    "dungeon cell",
     """
 You wake up in a cold, dark room. A thin beam of moonlight shines through
 a tiny, barred window, giving you just enough light to see anything.""",
@@ -56,6 +60,7 @@ The bed has no more legs.""",
     },
 )
 corridor = Room(
+    "corridor",
     """
 You manage to get out of the cell.
 All you see is a long, dark corridor.""",
@@ -80,10 +85,9 @@ You reckon you could get through, if only you had an axe...""",
     },
 )
 armoury = Room(
+    "armoury",
     """
-You enter a room with mostly empty armour stands and weapon racks.
-There is also a goblin inside the room.
-He notices you, with malicious intent.""",
+You enter a room with mostly empty armour stands and weapon racks.""",
     """
 The room is an armoury of sorts. It's in total disarray,
 as it seems to have been ravaged and looted.
@@ -105,12 +109,14 @@ The goblin's corpse is rotting on the ground.""",
         ),
     },
     enemies={"goblin": Enemy("goblin")},
+    combat_msg="""
+There is also a goblin inside the room.
+He notices you, with malicious intent."""
 )
 guard_room = Room(
+    "guard room",
     """
-You enter a large, mostly empty room with a bonfire in the middle.
-Two orcs are sitting near the bonfire.
-They don't seem very friendly.""",
+You enter a large, mostly empty room with a bonfire in the middle.""",
     """
 This seems to have been a guard room.
 Most of the furniture in here was tossed into the bonfire.
@@ -159,22 +165,27 @@ empty slot in the middle. You don't have anything that could help, though.""",
         "green orc": Enemy("green orc", 20, 20, 10, 5),
         "red orc": Enemy("red orc", 15, 15, 20, 2),
     },
+    combat_msg="""
+Two orcs are sitting near the bonfire.
+They don't seem very friendly."""
 )
 
-room_set = {
-    "dungeon cell": dungeon_cell,
-    "corridor": corridor,
-    "armoury": armoury,
-    "guard room": guard_room,
+game_config = {
+    "player": Player(),
+    "start room name": "dungeon cell",
+    "combat round": None,
+    "room set": {
+        "dungeon cell": dungeon_cell,
+        "corridor": corridor,
+        "armoury": armoury,
+        "guard room": guard_room,
+    },
 }
-start_room_name = "dungeon cell"
-initial_player_state = Player()
 
 
 def create_config_file(json_indent=None) -> None:
-    with open("room_config.json", "w") as fh:
-        game_config = [initial_player_state, start_room_name, room_set]
-        json.dump(game_config, fh, default=vars, indent=json_indent)
+    with open("game_config.json", "w") as fh:
+        dump(game_config, fh, default=vars, indent=json_indent)
 
 
 if __name__ == "__main__":

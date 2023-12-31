@@ -230,8 +230,9 @@ class Player:
             str_list.append(self.armour.use())
             if self.armour.is_depleted:
                 str_list.append(self.armour.depleted_msg)
-                self.remove_from_inv(self.armour)
+                armour = self.armour
                 self._armour_index = None
+                self.remove_from_inv(armour)
         if self._hp < 0:
             str_list.append("You died!")
         message = "\n".join(str_list)

@@ -54,6 +54,7 @@ def test_connections():
 
 def test_room_messages():
     room = Room(
+        "empty arena",
         "\nYou enter an arena.",
         "\nThe arena is mostly empty.",
         "\nYou return to the arena.",
@@ -94,6 +95,7 @@ There are no items in the room."""
 
 def test_room_remove_enemy():
     room = Room(
+        "skeleton arena",
         "\nYou enter an arena. Skeletons rise to fight you.",
         "\nThe arena is now littered with broken bones.",
         "\nYou return to your place of valiant victory.",

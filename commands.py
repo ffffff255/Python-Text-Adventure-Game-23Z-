@@ -1,6 +1,7 @@
 """Functions used to execute player commands."""
 
-from copy import copy
+from json import dump
+from copy import deepcopy
 import config
 from classes.fundamental_classes import MayRequireItems
 from classes.dungeon_content_classes import Connection, Container, Interaction
@@ -78,7 +79,7 @@ def check_req_items(obj: MayRequireItems) -> None:
     and the player doesn't have the required items.
     """
     req_item_names = obj.req_item_names
-    player_copy = copy(config.player)
+    player_copy = deepcopy(config.player)
     for item_name in req_item_names:
         if item_name not in player_copy.inv_item_names:
             raise errors.MissingKeyItemError(obj.no_req_item_msg)
@@ -432,17 +433,19 @@ def combat_help() -> str:
     return message
 
 
-def combat() -> bool:
+def combat() -> None | int:
     """Initiate combat.
 
     Print round counters, player ATK/DEF, player/enemy HP values,
     and prompt for player command input until either side is defeated.
-    Return True if the player won, False otherwise.
+    Return None if combat ended, round number if it was interrupted
+    by the player's exit command.
     """
-    print("\nYou entered combat!")
-    round_i = 1
+    print(config.current_room.combat_msg)
+    global combat_round
+    combat_round = config.combat_round if config.combat_round else 1
     while config.player.is_alive and config.current_room.enemies:
-        print(f"ROUND {round_i}")
+        print(f"COMBAT: ROUND {combat_round}")
         stats()
         enemies()
         player_turn = True
@@ -461,11 +464,10 @@ def combat() -> bool:
             print(f"The {enemy.name} attacks!")
             config.player.take_dmg(enemy.atk)
         print()
-        round_i += 1
-    if not config.current_room.enemies:
+        combat_round += 1
+    if config.player.is_alive:
         print("You won!")
-        return True
-    return False
+        combat_round = None
 
 
 def enemies() -> str:
@@ -511,6 +513,22 @@ def attack() -> None | Exception:
         config.current_room.remove_enemy(enemy_name)
 
 
+def save_game() -> None:
+    global combat_round
+    try:
+        combat_round
+    except NameError:
+        combat_round = None
+    with open("save_file.json", "w") as fh:
+        game_state = {
+            "player": config.player,
+            "start room name": config.current_room.name,
+            "combat round": combat_round,
+            "room set": config.room_set,
+        }
+        dump(game_state, fh, default=vars)
+
+
 def exit_the_game() -> None:
     config.game_on = False
 
@@ -527,6 +545,7 @@ COMMANDS = {
     "stats": stats,
     "use": use_item,
     "help": help,
+    "save": save_game,
     "exit": exit_the_game,
 }
 """Commands usable outside of combat."""
@@ -540,6 +559,7 @@ COMBAT_COMMANDS = {
     "equip": equip,
     "unequip": unequip,
     "help": combat_help,
+    "save": save_game,
     "exit": exit_the_game,
 }
 """Commands usable in combat."""

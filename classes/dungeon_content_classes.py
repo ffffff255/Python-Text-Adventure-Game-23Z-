@@ -113,11 +113,12 @@ class Connection(MayRequireItems):
         return self._next_room_name
 
 
-class Room:
+class Room(NamedObject):
     """Class for dungeon rooms."""
 
     def __init__(
         self,
+        name: str,
         introduction: str,
         description: str,
         returnal: str,
@@ -126,9 +127,11 @@ class Room:
         interactions: dict[str, Interaction] = None,
         items: dict[str, Item] = None,
         enemies: dict[str, Enemy] = None,
+        combat_msg: str = None,
         explored: bool = False,
     ) -> None:
         self._type = "Room"
+        super().__init__(name)
         self._introduction = introduction
         self._description = description
         self._returnal = returnal
@@ -137,6 +140,7 @@ class Room:
         self._interactions = interactions if interactions else {}
         self._items = items if items else {}
         self._enemies = enemies if enemies else {}
+        self._combat_msg = combat_msg
         self._explored = explored
 
     @property
@@ -150,6 +154,14 @@ class Room:
             return self._returnal
         else:
             return self._introduction
+
+    @property
+    def combat_msg(self) -> str:
+        """String printed when the player enters combat in the room."""
+        DEFAULT_MSG = "\nYou entered combat!"
+        if self._combat_msg is None:
+            return DEFAULT_MSG
+        return self._combat_msg
 
     @property
     def items(self) -> dict[str, Item]:
