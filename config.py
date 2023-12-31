@@ -1,7 +1,7 @@
 """Config file, implemented to allow proper sharing of global variables."""
 
 import json
-from classes import CustomDecoder
+from classes.custom_decoder import CustomDecoder
 from configure_rooms import create_config_file
 
 create_config_file()

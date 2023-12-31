@@ -2,17 +2,10 @@
 
 from copy import copy
 import config
-from classes import (
-    MayRequireItems,
-    Connection,
-    Container,
-    Interaction,
-    Item,
-    Weapon,
-    Armour,
-    HealingItem,
-)
-import errors
+from classes.fundamental_classes import MayRequireItems
+from classes.dungeon_content_classes import Connection, Container, Interaction
+from classes.item_classes import Item, Weapon, Armour, HealingItem
+import classes.errors as errors
 
 
 def get_player_command() -> str:
@@ -41,90 +34,39 @@ def get_combat_command() -> str:
     return combat_command
 
 
-def exit_the_game() -> None:
-    config.game_on = False
-
-
-def help() -> str:
-    """Print and return a list of commands usable outside of combat."""
-    str_list = ["\nCommand list:"]
-    for command in COMMANDS:
-        str_list.append(f"- {command}")
-    message = "\n".join(str_list)
+def look_around() -> str:
+    """Print and return the description of the current room."""
+    message = config.current_room.total_decription
     print(message)
     return message
 
 
-def combat_help() -> str:
-    """Print and return a list of commands usable in combat."""
-    str_list = ["\nCombat command list:"]
-    for command in COMBAT_COMMANDS:
-        str_list.append(f"- {command}")
-    message = "\n".join(str_list)
-    print(message)
-    return message
+def get_pick_up_input() -> Item:
+    """Return loose item inputted by the player.
 
-
-def combat() -> bool:
-    """Initiate combat.
-
-    Print round counters, player ATK/DEF, player/enemy HP values,
-    and prompt for player command input until either side is defeated.
-    Return True if the player won, False otherwise.
+    Raise InvalidLooseItemError if the inputted name
+    doesn't match the current room's item names.
     """
-    print("\nYou entered combat!")
-    round_i = 1
-    while config.player.is_alive and config.current_room.enemies:
-        print(f"ROUND {round_i}")
-        stats()
-        enemies()
-        player_turn = True
-        while player_turn:
-            try:
-                cmd = get_combat_command()
-            except Exception as e:
-                print(e)
-            else:
-                ret_val = COMBAT_COMMANDS.get(cmd)()
-                if not config.game_on:
-                    return
-                if cmd in COMBAT_MOVES and not isinstance(ret_val, Exception):
-                    player_turn = False
-        for enemy in config.current_room.enemies.values():
-            print(f"The {enemy.name} attacks!")
-            config.player.take_dmg(enemy.atk)
-        print()
-        round_i += 1
-    if not config.current_room.enemies:
-        print("You won!")
-        return True
-    return False
+    item_name = input("Which item would you like to pick up?\n")
+    if item_name not in config.current_room.item_names:
+        raise errors.InvalidLooseItemError
+    return config.current_room.items[item_name]
 
 
-def move_to_room(room_name: str) -> str:
-    """Set the current room to the room with the given name.
+def pick_up() -> None | Exception:
+    """Prompt input and pick up the chosen Item object.
 
-    Print (and return) the new room's entry message.
-    Initiate combat if there are enemies in the new room.
+    Add the object to the player's inventory, if it's in the current room.
+    Print and return an exception object if an exception occurs.
     """
-    config.current_room = config.room_set[room_name]
-    message = config.current_room.entry_msg
-    print(message)
-    if config.current_room.enemies:
-        combat()
-    return message
-
-
-def get_move_input() -> Connection:
-    """Return connection inputted by the player and its req item names.
-
-    Raise InvalidDirectionError if the input doesn't match
-    the current room's connection names.
-    """
-    direction = input("Where would you like to go?\n")
-    if direction not in config.current_room.connection_names:
-        raise errors.InvalidDirectionError
-    return config.current_room.connections[direction]
+    try:
+        item = get_pick_up_input()
+    except Exception as e:
+        print(e)
+        return e
+    config.player.add_to_inv(item)
+    config.current_room.remove_item(item.name)
+    print(f"\nYou picked up the {item.name}!")
 
 
 def check_req_items(obj: MayRequireItems) -> None:
@@ -163,102 +105,6 @@ def unlock_if_locked(obj: MayRequireItems) -> None:
                 else:
                     print(f"(Remaining uses: {item.n_uses})")
         obj.unlock()
-
-
-def move() -> None | Exception:
-    """Prompt input and move the player to another room.
-
-    Set the current room to the chosen connection's next room,
-    if the player has the required item or the connection is unlocked.
-    Print and return an exception object if an exception occurs.
-    """
-    try:
-        connection = get_move_input()
-        check_req_items(connection)
-    except Exception as e:
-        print(e)
-        return e
-    unlock_if_locked(connection)
-    config.current_room.mark_as_explored()
-    move_to_room(connection.next_room_name)
-
-
-def enemies() -> str:
-    """Print and return a list of enemy names and HP values."""
-    str_list = ["\nEnemies:"]
-    for enemy in config.current_room.enemies.values():
-        str_list.append(f"- {enemy.name} ({enemy.hp}/{enemy.max_hp} HP)")
-    message = "\n".join(str_list)
-    print(message)
-    return message
-
-
-def get_attack_input() -> str:
-    """Return enemy name inputted by the player.
-
-    Raise InvalidEnemyError if the enemy name
-    doesn't match the current room's enemy names.
-    """
-    enemy_name = input("Which enemy would you like to attack?\n")
-    if enemy_name not in config.current_room.enemy_names:
-        raise errors.InvalidEnemyError
-    return enemy_name
-
-
-def attack() -> None | Exception:
-    """Deal player ATK damage to the enemy.
-
-    Prompt input to select the enemy if there are multiple enemies.
-    Remove the enemy from the enemy dict if they die.
-    Print and return an exception object if an exception occurs.
-    """
-    if len(config.current_room.enemies) == 1:
-        enemy_name = config.current_room.enemy_names[0]
-    else:
-        try:
-            enemy_name = get_attack_input()
-        except Exception as e:
-            print(e)
-            return e
-    enemy = config.current_room.enemies[enemy_name]
-    enemy.take_dmg(config.player.atk)
-    if enemy.is_dead:
-        config.current_room.remove_enemy(enemy_name)
-
-
-def look_around() -> str:
-    """Print and return the description of the current room."""
-    message = config.current_room.total_decription
-    print(message)
-    return message
-
-
-def get_pick_up_input() -> Item:
-    """Return loose item inputted by the player.
-
-    Raise InvalidLooseItemError if the inputted name
-    doesn't match the current room's item names.
-    """
-    item_name = input("Which item would you like to pick up?\n")
-    if item_name not in config.current_room.item_names:
-        raise errors.InvalidLooseItemError
-    return config.current_room.items[item_name]
-
-
-def pick_up() -> None | Exception:
-    """Prompt input and pick up the chosen Item object.
-
-    Add the object to the player's inventory, if it's in the current room.
-    Print and return an exception object if an exception occurs.
-    """
-    try:
-        item = get_pick_up_input()
-    except Exception as e:
-        print(e)
-        return e
-    config.player.add_to_inv(item)
-    config.current_room.remove_item(item.name)
-    print(f"\nYou picked up the {item.name}!")
 
 
 def get_search_input() -> Container:
@@ -328,59 +174,9 @@ def interact() -> None | Exception:
         print(e)
         return e
     unlock_if_locked(interaction)
-    print(interaction.interact_msg)
     for item in interaction.reward:
         config.player.add_to_inv(item)
-    interaction.use()
-
-
-def get_use_item_input() -> HealingItem:
-    """Return consumable item inputted by the player.
-
-    Raise EmptyInventoryError if the player's inventory is empty.
-    Raise InvalidInvItemError if the inputted name doesn't match
-    the player's inventory's item names.
-    Raise ItemNotConsumableError if the inputted item
-    isn't consumable.
-    Remove item from inventory and raise DepletedConsumableError
-    if the item is depleted.
-    """
-    if not config.player.inv:
-        raise errors.EmptyInventoryError
-    item_name = input("Which item would you like to use?\n")
-    if item_name not in config.player.inv_item_names:
-        raise errors.InvalidInvItemError
-    item = config.player.get_inv_item(item_name)
-    if not isinstance(item, HealingItem):
-        raise errors.ItemNotConsumableError
-    if item.is_depleted:
-        config.player.remove_from_inv(item)
-        raise errors.DepletedConsumableError
-    return item
-
-
-def use_item() -> None | Exception:
-    """Prompt input and use the chosen item to heal the player.
-
-    Reduce the item's uses and heal the player
-    with the item's heal value, if the item is in the inventory.
-    Remove the item from the inventory if it's depleted.
-    """
-    try:
-        item = get_use_item_input()
-    except Exception as e:
-        print(e)
-        return e
-    prev_hp = config.player.hp
-    config.player.heal(item.heal_val)
-    hp_diff = config.player.hp - prev_hp
-    print(f"\nUsing the {item.name}, you regained {hp_diff} HP!")
-    item.use()
-    if item.is_depleted:
-        print("No more uses left.")
-        config.player.remove_from_inv(item)
-    else:
-        print(f"Remaining uses: {item.n_uses}")
+    print(interaction.use())
 
 
 def show_inventory() -> str:
@@ -503,6 +299,50 @@ def unequip() -> None | Exception:
         return e
 
 
+def move_to_room(room_name: str) -> str:
+    """Set the current room to the room with the given name.
+
+    Print (and return) the new room's entry message.
+    Initiate combat if there are enemies in the new room.
+    """
+    config.current_room = config.room_set[room_name]
+    message = config.current_room.entry_msg
+    print(message)
+    if config.current_room.enemies:
+        combat()
+    return message
+
+
+def get_move_input() -> Connection:
+    """Return connection inputted by the player and its req item names.
+
+    Raise InvalidDirectionError if the input doesn't match
+    the current room's connection names.
+    """
+    direction = input("Where would you like to go?\n")
+    if direction not in config.current_room.connection_names:
+        raise errors.InvalidDirectionError
+    return config.current_room.connections[direction]
+
+
+def move() -> None | Exception:
+    """Prompt input and move the player to another room.
+
+    Set the current room to the chosen connection's next room,
+    if the player has the required item or the connection is unlocked.
+    Print and return an exception object if an exception occurs.
+    """
+    try:
+        connection = get_move_input()
+        check_req_items(connection)
+    except Exception as e:
+        print(e)
+        return e
+    unlock_if_locked(connection)
+    config.current_room.mark_as_explored()
+    move_to_room(connection.next_room_name)
+
+
 def stats() -> str:
     """Print and return player HP, ATK, DEF and equipped items."""
     str_list = [f"\nYour health: {config.player.hp}/{config.player.max_hp}HP"]
@@ -521,6 +361,158 @@ def stats() -> str:
     message = "\n".join(str_list)
     print(message)
     return message
+
+
+def get_use_item_input() -> HealingItem:
+    """Return consumable item inputted by the player.
+
+    Raise EmptyInventoryError if the player's inventory is empty.
+    Raise InvalidInvItemError if the inputted name doesn't match
+    the player's inventory's item names.
+    Raise ItemNotConsumableError if the inputted item
+    isn't consumable.
+    Remove item from inventory and raise DepletedConsumableError
+    if the item is depleted.
+    """
+    if not config.player.inv:
+        raise errors.EmptyInventoryError
+    item_name = input("Which item would you like to use?\n")
+    if item_name not in config.player.inv_item_names:
+        raise errors.InvalidInvItemError
+    item = config.player.get_inv_item(item_name)
+    if not isinstance(item, HealingItem):
+        raise errors.ItemNotConsumableError
+    if item.is_depleted:
+        config.player.remove_from_inv(item)
+        raise errors.DepletedConsumableError
+    return item
+
+
+def use_item() -> None | Exception:
+    """Prompt input and use the chosen item to heal the player.
+
+    Reduce the item's uses and heal the player
+    with the item's heal value, if the item is in the inventory.
+    Remove the item from the inventory if it's depleted.
+    """
+    try:
+        item = get_use_item_input()
+    except Exception as e:
+        print(e)
+        return e
+    prev_hp = config.player.hp
+    config.player.heal(item.heal_val)
+    hp_diff = config.player.hp - prev_hp
+    print(f"\nUsing the {item.name}, you regained {hp_diff} HP!")
+    item.use()
+    if item.is_depleted:
+        print("No more uses left.")
+        config.player.remove_from_inv(item)
+    else:
+        print(f"Remaining uses: {item.n_uses}")
+
+
+def help() -> str:
+    """Print and return a list of commands usable outside of combat."""
+    str_list = ["\nCommand list:"]
+    for command in COMMANDS:
+        str_list.append(f"- {command}")
+    message = "\n".join(str_list)
+    print(message)
+    return message
+
+
+def combat_help() -> str:
+    """Print and return a list of commands usable in combat."""
+    str_list = ["\nCombat command list:"]
+    for command in COMBAT_COMMANDS:
+        str_list.append(f"- {command}")
+    message = "\n".join(str_list)
+    print(message)
+    return message
+
+
+def combat() -> bool:
+    """Initiate combat.
+
+    Print round counters, player ATK/DEF, player/enemy HP values,
+    and prompt for player command input until either side is defeated.
+    Return True if the player won, False otherwise.
+    """
+    print("\nYou entered combat!")
+    round_i = 1
+    while config.player.is_alive and config.current_room.enemies:
+        print(f"ROUND {round_i}")
+        stats()
+        enemies()
+        player_turn = True
+        while player_turn:
+            try:
+                cmd = get_combat_command()
+            except Exception as e:
+                print(e)
+            else:
+                ret_val = COMBAT_COMMANDS.get(cmd)()
+                if not config.game_on:
+                    return
+                if cmd in COMBAT_MOVES and not isinstance(ret_val, Exception):
+                    player_turn = False
+        for enemy in config.current_room.enemies.values():
+            print(f"The {enemy.name} attacks!")
+            config.player.take_dmg(enemy.atk)
+        print()
+        round_i += 1
+    if not config.current_room.enemies:
+        print("You won!")
+        return True
+    return False
+
+
+def enemies() -> str:
+    """Print and return a list of enemy names and HP values."""
+    str_list = ["\nEnemies:"]
+    for enemy in config.current_room.enemies.values():
+        str_list.append(f"- {enemy.name} ({enemy.hp}/{enemy.max_hp} HP)")
+    message = "\n".join(str_list)
+    print(message)
+    return message
+
+
+def get_attack_input() -> str:
+    """Return enemy name inputted by the player.
+
+    Raise InvalidEnemyError if the enemy name
+    doesn't match the current room's enemy names.
+    """
+    enemy_name = input("Which enemy would you like to attack?\n")
+    if enemy_name not in config.current_room.enemy_names:
+        raise errors.InvalidEnemyError
+    return enemy_name
+
+
+def attack() -> None | Exception:
+    """Deal player ATK damage to the enemy.
+
+    Prompt input to select the enemy if there are multiple enemies.
+    Remove the enemy from the enemy dict if they die.
+    Print and return an exception object if an exception occurs.
+    """
+    if len(config.current_room.enemies) == 1:
+        enemy_name = config.current_room.enemy_names[0]
+    else:
+        try:
+            enemy_name = get_attack_input()
+        except Exception as e:
+            print(e)
+            return e
+    enemy = config.current_room.enemies[enemy_name]
+    enemy.take_dmg(config.player.atk)
+    if enemy.is_dead:
+        config.current_room.remove_enemy(enemy_name)
+
+
+def exit_the_game() -> None:
+    config.game_on = False
 
 
 COMMANDS = {

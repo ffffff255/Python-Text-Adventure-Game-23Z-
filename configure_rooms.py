@@ -1,18 +1,14 @@
 """File used to conveniently configure dungeon rooms."""
 
 import json
-from classes import (
+from classes.character_classes import Enemy, Player
+from classes.dungeon_content_classes import (
     Room,
     Connection,
     Container,
     Interaction,
-    Weapon,
-    Armour,
-    HealingItem,
-    Enemy,
-    Item,
-    Player,
 )
+from classes.item_classes import Weapon, Armour, HealingItem, Item
 
 
 dungeon_cell = Room(

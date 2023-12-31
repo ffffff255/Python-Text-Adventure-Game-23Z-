@@ -1,0 +1,239 @@
+"""Classes for the player and enemy characters."""
+
+from .fundamental_classes import NamedObject
+from .item_classes import Item, Weapon, Armour
+
+DEFAULT_PLAYER_HP = 100
+DEFAULT_PLAYER_ATK = 5
+DEFAULT_PLAYER_DEF = 0
+
+DEFAULT_ENEMY_HP = 10
+DEFAULT_ENEMY_ATK = 10
+DEFAULT_ENEMY_DEF = 0
+
+
+class Enemy(NamedObject):
+    """Class for hostile NPCs."""
+
+    def __init__(
+        self,
+        name: str,
+        hp: int = DEFAULT_ENEMY_HP,
+        max_hp: int = DEFAULT_ENEMY_HP,
+        atk: int = DEFAULT_ENEMY_ATK,
+        defence: int = DEFAULT_ENEMY_DEF,
+    ) -> None:
+        self._type = "Enemy"
+        super().__init__(name)
+        self._hp = hp
+        self._max_hp = max_hp
+        self._atk = atk
+        self._defence = defence
+
+    @property
+    def hp(self) -> int:
+        return self._hp
+
+    @property
+    def max_hp(self) -> int:
+        return self._max_hp
+
+    @property
+    def atk(self) -> int:
+        return self._atk
+
+    def take_dmg(self, dmg: int) -> str:
+        """Reduce hp by damage (reduced by DEF).
+
+        Print and return messages signaling the damage
+        and potentially the enemy's death.
+        """
+        dmg_taken = dmg - self._defence
+        str_list = [f"\nThe {self._name} took {dmg_taken} damage!"]
+        self._hp -= dmg_taken
+        if self._hp < 0:
+            str_list.append(f"The {self._name} died!")
+        message = "\n".join(str_list)
+        print(message)
+        return message
+
+    @property
+    def is_dead(self) -> bool:
+        return self._hp < 1
+
+
+class Player:
+    """Class used for the player character."""
+
+    def __init__(
+        self,
+        hp: int = DEFAULT_PLAYER_HP,
+        max_hp: int = DEFAULT_PLAYER_HP,
+        unarmed_atk: int = DEFAULT_PLAYER_ATK,
+        unarmoured_def: int = DEFAULT_PLAYER_DEF,
+        inv: list[Item] = None,
+        weapon_index: int = None,
+        armour_index: int = None,
+    ) -> None:
+        self._type = "Player"
+        self._hp = hp
+        self._max_hp = max_hp
+        self._unarmed_atk = unarmed_atk
+        self._unarmoured_def = unarmoured_def
+        self._inv = inv if inv else []
+        self._weapon_index = weapon_index
+        self._armour_index = armour_index
+
+    @property
+    def hp(self) -> int:
+        return self._hp
+
+    @property
+    def max_hp(self) -> int:
+        return self._max_hp
+
+    @property
+    def is_alive(self) -> bool:
+        return self._hp > 0
+
+    @property
+    def inv(self) -> list[Item]:
+        """Player inventory."""
+        return self._inv
+
+    @property
+    def inv_item_names(self) -> list[str]:
+        return [item.name for item in self._inv]
+
+    def get_inv_item(
+        self, item_name: str, return_index: bool = False
+    ) -> Item | tuple[Item, int]:
+        """Return item object from inventory with the given name.
+
+        Optionally may also return the item's index.
+        """
+        item_index = self.inv_item_names.index(item_name)
+        if return_index:
+            return self._inv[item_index], item_index
+        return self._inv[item_index]
+
+    def add_to_inv(self, item: Item) -> None:
+        self._inv.append(item)
+
+    @property
+    def weapon_index(self) -> int:
+        """Points to the item which is equipped as the player's weapon."""
+        return self._weapon_index
+
+    @weapon_index.setter
+    def weapon_index(self, new_index: int) -> None:
+        self._weapon_index = new_index
+
+    @property
+    def has_weapon(self) -> bool:
+        return self._weapon_index is not None
+
+    @property
+    def weapon(self) -> Weapon:
+        """Equipped weapon object."""
+        return self._inv[self._weapon_index]
+
+    @property
+    def atk(self) -> int:
+        """Player attack power, possibly overridden by their weapon.
+
+        Determines damage dealt to enemy upon attack.
+        """
+        if self.has_weapon:
+            return self.weapon.atk
+        else:
+            return self._unarmed_atk
+
+    @property
+    def armour_index(self) -> int:
+        """Points to the item which is equipped as the player's armour."""
+        return self._armour_index
+
+    @armour_index.setter
+    def armour_index(self, new_index: int) -> int:
+        self._armour_index = new_index
+
+    @property
+    def has_armour(self) -> bool:
+        return self._armour_index is not None
+
+    @property
+    def armour(self) -> Armour:
+        """Equipped armour object."""
+        return self._inv[self._armour_index]
+
+    @property
+    def defence(self) -> int:
+        """Player defence stat, lowers incoming damage by its flat value."""
+        if self.has_armour:
+            return self.armour.defence
+        else:
+            return self._unarmoured_def
+
+    @property
+    def equipment_status(self) -> tuple[bool, bool]:
+        """Tuple indicating equipped item types."""
+        return self.has_weapon, self.has_armour
+
+    def remove_from_inv(self, item: Item) -> None:
+        """Remove an item from the player's inventory.
+
+        Requires updating the equipped item indexes
+        to avoid having them point to wrong items.
+        """
+        match self.equipment_status:
+            case (False, False):
+                self._inv.remove(item)
+            case (True, False):
+                weapon_name = self.weapon.name
+                self._inv.remove(item)
+                self._weapon_index = self.inv_item_names.index(weapon_name)
+            case (False, True):
+                armour_name = self.armour.name
+                self._inv.remove(item)
+                self._armour_index = self.inv_item_names.index(armour_name)
+            case (True, True):
+                weapon_name = self.weapon.name
+                armour_name = self.armour.name
+                self._inv.remove(item)
+                self._weapon_index = self.inv_item_names.index(weapon_name)
+                self._armour_index = self.inv_item_names.index(armour_name)
+
+    def heal(self, heal_val: int = None) -> None:
+        """Heal the player by a given value (or to full, by default).
+
+        If the heal causes the player's health to exceed max HP,
+        set to max HP instead.
+        """
+        if heal_val:
+            self._hp = min(self._hp + heal_val, self._max_hp)
+        else:
+            self._hp = self._max_hp
+
+    def take_dmg(self, dmg: int) -> str:
+        """Lower player HP depending on the damage and the player's defence.
+
+        Print and return messages signaling the damage
+        and potentially the player's death.
+        """
+        dmg_taken = dmg - self.defence
+        if dmg_taken < 0:
+            dmg_taken = 0
+        str_list = [f"You took {dmg_taken} damage!"]
+        self._hp -= dmg_taken
+        if self.has_armour and self.armour.has_limited_uses:
+            str_list.append(self.armour.use())
+            if self.armour.is_depleted:
+                str_list.append(self.armour.depleted_msg)
+                self.remove_from_inv(self.armour)
+                self._armour_index = None
+        if self._hp < 0:
+            str_list.append("You died!")
+        message = "\n".join(str_list)
+        print(message)
+        return message

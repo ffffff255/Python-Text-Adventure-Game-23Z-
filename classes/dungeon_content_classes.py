@@ -1,0 +1,226 @@
+"""Classes for dungeon rooms and their non-Item contents."""
+
+from .fundamental_classes import (
+    NamedObject,
+    MayHaveLimitedUses,
+    MayRequireItems,
+)
+from .item_classes import Item
+from .character_classes import Enemy
+
+
+class Container(NamedObject, MayRequireItems):
+    """Object that contains items and can be searched by the player.
+
+    Searching it moves its contents to the player's inventory.
+    """
+
+    def __init__(
+        self,
+        name: str,
+        contents: list[Item],
+        search_msg: str = None,
+        req_item_names: list[str] = None,
+        no_req_item_msg: str = None,
+    ) -> None:
+        self._type = "Container"
+        NamedObject.__init__(self, name)
+        self._contents = contents
+        self._search_msg = search_msg
+        MayRequireItems.__init__(self, req_item_names, no_req_item_msg)
+
+    @property
+    def contents(self) -> list[Item]:
+        """Items contained by the container."""
+        return self._contents
+
+    @property
+    def search_msg(self) -> str:
+        """String printed when the player searches the object."""
+        if self._search_msg:
+            return self._search_msg
+        else:
+            output_list = [
+                f"\nIn the {self._name} you find:",
+            ]
+            for item in self._contents:
+                if item.name[0] != "_":
+                    output_list.append(item.inv_name)
+            return "\n".join(output_list)
+
+    def empty(self) -> None:
+        """Empty the container."""
+        self._contents = []
+
+    @property
+    def is_empty(self) -> bool:
+        return len(self._contents) == 0
+
+
+class Interaction(MayRequireItems, MayHaveLimitedUses):
+    """Object that can be interacted with to receive a reward.
+
+    Default n_uses is 1 (overrides MayHaveLimitedUses' default None).
+    """
+
+    def __init__(
+        self,
+        reward: list[Item],
+        success_msg: str,
+        depleted_msg: str,
+        req_item_names: list[str] = None,
+        no_req_item_msg: str = None,
+        n_uses: int = 1,
+    ):
+        self._type = "Interaction"
+        self._reward = reward
+        self._success_msg = success_msg
+        self._depleted_msg = depleted_msg
+        MayRequireItems.__init__(self, req_item_names, no_req_item_msg)
+        MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
+
+    @property
+    def reward(self) -> list[Item]:
+        """Items given to the player upon interaction."""
+        return self._reward
+
+    def use(self) -> str:
+        """Reduce remaining uses by 1 and return a use message."""
+        self._n_uses -= 1
+        return self._success_msg
+
+
+class Connection(MayRequireItems):
+    """Object that serves as a link between two rooms.
+
+    Targeting it with the "move" command sets the current room
+    to the connection's next room.
+    """
+
+    def __init__(
+        self,
+        next_room_name: str,
+        req_item_names: list[str] = None,
+        no_req_item_msg: str = None,
+    ) -> None:
+        self._type = "Connection"
+        self._next_room_name = next_room_name
+        super().__init__(req_item_names, no_req_item_msg)
+
+    @property
+    def next_room_name(self) -> str:
+        """Name of the room the connection leads to."""
+        return self._next_room_name
+
+
+class Room:
+    """Class for dungeon rooms."""
+
+    def __init__(
+        self,
+        introduction: str,
+        description: str,
+        returnal: str,
+        connections: dict[str, Connection],
+        containers: dict[str, Container] = None,
+        interactions: dict[str, Interaction] = None,
+        items: dict[str, Item] = None,
+        enemies: dict[str, Enemy] = None,
+        explored: bool = False,
+    ) -> None:
+        self._type = "Room"
+        self._introduction = introduction
+        self._description = description
+        self._returnal = returnal
+        self._connections = connections
+        self._containers = containers if containers else {}
+        self._interactions = interactions if interactions else {}
+        self._items = items if items else {}
+        self._enemies = enemies if enemies else {}
+        self._explored = explored
+
+    @property
+    def entry_msg(self) -> str:
+        """String printed when the player enters the room.
+
+        Returns different values depending on whether the
+        player has already been in the room and left it or not.
+        """
+        if self._explored:
+            return self._returnal
+        else:
+            return self._introduction
+
+    @property
+    def items(self) -> dict[str, Item]:
+        """Loose items inside the room."""
+        return self._items
+
+    @property
+    def item_names(self) -> list[str]:
+        return list(self._items.keys())
+
+    @property
+    def item_list(self) -> list[Item]:
+        return list(self._items.values())
+
+    def remove_item(self, item_name: str) -> None:
+        self._items.pop(item_name)
+
+    @property
+    def item_descriptions(self) -> str:
+        """Description of loose items and their placement in the room."""
+        if self._items:
+            desc_intro = "There are some items in the room:\n"
+            item_descs = [item.room_desc for item in self.item_list]
+            item_descs[0] = item_descs[0].capitalize()
+            return desc_intro + ",\n".join(item_descs) + "."
+        else:
+            return "There are no items in the room."
+
+    @property
+    def total_decription(self) -> str:
+        """Description of both the room and the loose items within it."""
+        return "\n".join((self._description, self.item_descriptions))
+
+    def mark_as_explored(self) -> None:
+        self._explored = True
+
+    @property
+    def enemies(self) -> dict[str, Enemy]:
+        """Enemies inside the room. If they exist, the player enters combat."""
+        return self._enemies
+
+    @property
+    def enemy_names(self) -> list[str]:
+        return list(self._enemies.keys())
+
+    def remove_enemy(self, enemy_name: str) -> None:
+        self._enemies.pop(enemy_name)
+
+    @property
+    def connections(self) -> dict[str, Connection]:
+        """Connections to other rooms from this room."""
+        return self._connections
+
+    @property
+    def connection_names(self) -> list[str]:
+        return list(self._connections.keys())
+
+    @property
+    def containers(self) -> dict[str, Container]:
+        """Item containers located in this room."""
+        return self._containers
+
+    @property
+    def container_names(self) -> list[str]:
+        return list(self._containers.keys())
+
+    @property
+    def interactions(self) -> dict[str, Interaction]:
+        """interaction objects in this room."""
+        return self._interactions
+
+    @property
+    def interaction_names(self) -> list[str]:
+        return list(self._interactions.keys())
