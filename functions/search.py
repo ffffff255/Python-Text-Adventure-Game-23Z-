@@ -1,7 +1,7 @@
 """Functions used to execute the "search" player command."""
 
-import config
-from .mayreqitems_functions import check_req_items, unlock_if_locked
+import config_files.cfg as cfg
+from .item_req_functions import check_req_items, unlock_if_locked
 from classes.dungeon_content_classes import Container
 from classes.errors import InvalidContainerError, EmptyContainerError
 
@@ -15,9 +15,9 @@ def get_search_input() -> Container:
     is empty.
     """
     container_name = input("What would you like to search?\n")
-    if container_name not in config.current_room.container_names:
+    if container_name not in cfg.current_room.container_names:
         raise InvalidContainerError
-    container = config.current_room.containers[container_name]
+    container = cfg.current_room.containers[container_name]
     if container.is_empty:
         raise EmptyContainerError
     return container
@@ -39,5 +39,6 @@ def search() -> None | Exception:
     unlock_if_locked(container)
     print(container.search_msg)
     for item in container.contents:
-        config.player.add_to_inv(item)
+        cfg.player.add_to_inv(item)
     container.empty()
+    return

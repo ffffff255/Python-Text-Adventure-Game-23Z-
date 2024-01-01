@@ -1,9 +1,12 @@
 """Functions used to execute the "interact" player command."""
 
-import config
-from .mayreqitems_functions import check_req_items, unlock_if_locked
+import config_files.cfg as cfg
+from .item_req_functions import check_req_items, unlock_if_locked
 from classes.dungeon_content_classes import Interaction
-from classes.errors import InvalidInteractionError, DepletedInteractionError
+from classes.errors import (
+    InvalidInteractionError,
+    DepletedInteractionError,
+)
 
 
 def get_interact_input() -> Interaction:
@@ -15,9 +18,9 @@ def get_interact_input() -> Interaction:
     is depleted.
     """
     interaction_name = input("What would you like to interact with?\n")
-    if interaction_name not in config.current_room.interaction_names:
+    if interaction_name not in cfg.current_room.interaction_names:
         raise InvalidInteractionError
-    interaction = config.current_room.interactions[interaction_name]
+    interaction = cfg.current_room.interactions[interaction_name]
     if interaction.is_depleted:
         raise DepletedInteractionError(interaction.depleted_msg)
     return interaction
@@ -37,6 +40,6 @@ def interact() -> None | Exception:
         return e
     unlock_if_locked(interaction)
     for item in interaction.reward:
-        config.player.add_to_inv(item)
+        cfg.player.add_to_inv(item)
     print(interaction.use())
     return

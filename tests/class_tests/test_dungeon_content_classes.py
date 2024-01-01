@@ -1,16 +1,21 @@
 """Tests for dungeon content classes."""
 
-from classes.dungeon_content_classes import Container, Connection, Room
-from classes.item_classes import Weapon, Armour, HealingItem
+from classes.dungeon_content_classes import (
+    Container,
+    Interaction,
+    Room,
+)
+from classes.item_classes import Item, Weapon, Armour, HealingItem
 from classes.character_classes import Enemy
 
 
-def test_containers():
+def test_containers() -> None:
     container1 = Container(
         "chest",
         [
             Weapon("sword", 6),
             Armour("plate armour", 20),
+            Item("_hidden_item"),
             HealingItem("potion", 50),
         ],
     )
@@ -34,25 +39,26 @@ You opened the bag. There's a cat inside."""
     container1.empty()
     assert container1.is_empty is True
     assert container2.is_empty is False
+    return
 
 
-def test_connections():
-    connection1 = Connection("next room", ["key"])
-    connection2 = Connection(
-        "ascension", ["_worthiness"], "\nYou aren't worthy."
+def test_interaction() -> None:
+    interaction = Interaction(
+        [Item("_lever_pulled", n_uses=1)],
+        "\nYou pulled the lever.",
+        "\nThe lever is already pulled.",
     )
-    assert connection1.no_req_item_msg is None
-    assert connection2.no_req_item_msg == "\nYou aren't worthy."
-    assert connection1.req_item_names == ["key"]
-    assert connection2.req_item_names == ["_worthiness"]
+    assert interaction.is_depleted is False
 
-    connection1.unlock()
-    connection2.unlock()
-    assert connection1.req_item_names == []
-    assert connection2.req_item_names == []
+    message = interaction.use()
+    expected_msg = "\nYou pulled the lever."
+    assert interaction.n_uses == 0
+    assert interaction.is_depleted is True
+    assert message == expected_msg
+    return
 
 
-def test_room_messages():
+def test_room_messages() -> None:
     room = Room(
         "empty arena",
         "\nYou enter an arena.",
@@ -95,12 +101,13 @@ There are no items in the room."""
     room.mark_as_explored()
     expected_entry_msg = "\nYou return to the arena."
     assert room.entry_msg == expected_entry_msg
+    return
 
 
-def test_room_remove_enemy():
+def test_room_remove_enemy() -> None:
     room = Room(
         "skeleton arena",
-        "\nYou enter an arena. Skeletons rise to fight you.",
+        "\nYou enter an arena.",
         "\nThe arena is now littered with broken bones.",
         "\nYou return to your place of valiant victory.",
         {},
@@ -108,6 +115,7 @@ def test_room_remove_enemy():
             "skeleton warrior": Enemy("skeleton warrior", 15, 15, 4, 4),
             "skeleton archer": Enemy("skeleton archer", 10, 10, 8, 0),
         },
+        combat_msg="Skeletons rise to fight you."
     )
     assert len(room.enemies) == 2
 
@@ -116,3 +124,4 @@ def test_room_remove_enemy():
 
     room.remove_enemy("skeleton warrior")
     assert len(room.enemies) == 0
+    return

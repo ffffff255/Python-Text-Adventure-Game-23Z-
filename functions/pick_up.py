@@ -1,6 +1,6 @@
 """Functions used to execute the "pick up" player command."""
 
-import config
+import config_files.cfg as cfg
 from classes.item_classes import Item
 from classes.errors import InvalidLooseItemError
 
@@ -12,9 +12,9 @@ def get_pick_up_input() -> Item:
     doesn't match the current room's item names.
     """
     item_name = input("Which item would you like to pick up?\n")
-    if item_name not in config.current_room.item_names:
+    if item_name not in cfg.current_room.item_names:
         raise InvalidLooseItemError
-    return config.current_room.items[item_name]
+    return cfg.current_room.items[item_name]
 
 
 def pick_up() -> None | Exception:
@@ -29,8 +29,8 @@ def pick_up() -> None | Exception:
     except Exception as e:
         print(e)
         return e
-    config.player.add_to_inv(item)
-    config.current_room.remove_item(item.name)
+    cfg.player.add_to_inv(item)
+    cfg.current_room.remove_item(item.name)
     print(f"\nYou picked up the {item.name}!")
     if item.item_desc is not None:
         print(item.item_desc)

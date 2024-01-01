@@ -1,6 +1,6 @@
 """Functions used to print descriptions of the game's world."""
 
-import config
+import config_files.cfg as cfg
 from classes.errors import (
     EmptyInventoryError,
     InvalidInvItemError,
@@ -10,7 +10,7 @@ from classes.errors import (
 
 def look_around() -> str:
     """Print and return the description of the current room."""
-    message = config.current_room.total_decription
+    message = cfg.current_room.total_decription
     print(message)
     return message
 
@@ -24,12 +24,12 @@ def get_inspect_input() -> str:
     Raise NoItemDescriptionError if the inputted item
     doesn't have a description.
     """
-    if not config.player.inv:
+    if not cfg.player.inv:
         raise EmptyInventoryError
     item_name = input("Which item would you like to inspect?\n")
-    if item_name not in config.player.inv_item_names:
+    if item_name not in cfg.player.inv_item_names:
         raise InvalidInvItemError
-    item = config.player.get_inv_item(item_name)
+    item = cfg.player.get_inv_item(item_name)
     if item.item_desc is None:
         raise NoItemDescriptionError
     return item.item_desc
@@ -55,15 +55,15 @@ def show_inventory() -> str:
     """Print and return the player's inventory, except hidden items."""
     str_list = ["\nYour items:"]
     i = 0
-    for item in config.player.inv:
+    for item in cfg.player.inv:
         if item.name[0] != "_":
             if i in {
-                config.player.weapon_index,
-                config.player.armour_index,
+                cfg.player.weapon_index,
+                cfg.player.armour_index,
             }:
-                str_list.append(f"{item.inv_name} [Equipped]")
+                str_list.append(f"- {item} [Equipped]")
             else:
-                str_list.append(f"{item.inv_name}")
+                str_list.append(f"- {item}")
         i += 1
     if len(str_list) == 1:
         message = "\nYou don't have anything."
@@ -76,19 +76,21 @@ def show_inventory() -> str:
 
 def stats() -> str:
     """Print and return player HP, ATK, DEF and equipped items."""
-    str_list = [f"\nYour health: {config.player.hp}/{config.player.max_hp}HP"]
-    if config.player.has_weapon:
-        weapon_str = f"Your weapon: {config.player.weapon.name} "
+    str_list = [f"\nYour health: {cfg.player.hp}/{cfg.player.max_hp}HP"]
+    if cfg.player.has_weapon:
+        str_list.append(f"Your weapon: {cfg.player.weapon}")
     else:
-        weapon_str = "You are unarmed. "
-    atk_str = f"({config.player.atk} ATK)"
-    str_list.append(weapon_str + atk_str)
-    if config.player.has_armour:
-        armour_str = f"Your armour: {config.player.armour.name} "
+        if cfg.player.atk is None:
+            str_list.append("You are unarmed. (Instakill)")
+        else:
+            str_list.append(f"You are unarmed. ({cfg.player.atk} ATK)")
+    if cfg.player.has_armour:
+        str_list.append(f"Your armour: {cfg.player.armour}")
     else:
-        armour_str = "You are unarmoured. "
-    def_str = f"({config.player.defence} DEF)"
-    str_list.append(armour_str + def_str)
+        if cfg.player.defence is None:
+            str_list.append("You are unarmoured. (Invulnerability)")
+        else:
+            str_list.append(f"You are unarmoured. ({cfg.player.defence} DEF)")
     message = "\n".join(str_list)
     print(message)
     return message

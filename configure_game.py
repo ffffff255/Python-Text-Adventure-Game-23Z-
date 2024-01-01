@@ -13,6 +13,7 @@ from classes.dungeon_content_classes import (
     ExitRoom,
 )
 from classes.item_classes import Weapon, Armour, HealingItem, Item
+import config_files.cfg as cfg
 
 
 dungeon_cell = Room(
@@ -73,8 +74,8 @@ The bed has no more legs.""",
 They are comically large. Might even provide some minimal protection...""",
             placement_desc="a pair of [shackles] in the corner",
             n_uses=1,
-            depleted_msg="""
-You broke free from the shackles you just put on yourself. Poetic.""",
+            depleted_msg=("You broke free from the shackles"
+                          " you just put on yourself. Poetic."),
         ),
         "apple": HealingItem(
             "apple",
@@ -283,7 +284,7 @@ game_config = {
     "player": Player(),
     "start room name": dungeon_cell.name,
     "combat round": None,
-    "room set": {
+    "rooms": {
         dungeon_cell.name: dungeon_cell,
         corridor.name: corridor,
         armoury.name: armoury,
@@ -294,8 +295,9 @@ game_config = {
 
 
 def create_config_file(json_indent=None) -> None:
-    with open("game_config.json", "w") as fh:
+    with open(cfg.GAME_CONFIG_PATH, "w") as fh:
         dump(game_config, fh, default=vars, indent=json_indent)
+    return
 
 
 if __name__ == "__main__":

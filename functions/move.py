@@ -1,7 +1,7 @@
 """Functions used to execute the "move" player command."""
 
-import config
-from .mayreqitems_functions import check_req_items, unlock_if_locked
+import config_files.cfg as cfg
+from .item_req_functions import check_req_items, unlock_if_locked
 from .combat_functions import combat
 from classes.dungeon_content_classes import Connection, ExitRoom
 from classes.errors import InvalidDirectionError
@@ -14,26 +14,27 @@ def get_move_input() -> Connection:
     the current room's connection names.
     """
     direction = input("Where would you like to go?\n")
-    if direction not in config.current_room.connection_names:
+    if direction not in cfg.current_room.connection_names:
         raise InvalidDirectionError
-    return config.current_room.connections[direction]
+    return cfg.current_room.connections[direction]
 
 
 def move_to_room(room_name: str) -> str:
     """Set the current room to the room with the given name.
 
     Print (and return) the new room's entry message.
+    End the game if the new room is the exit room.
     Initiate combat if there are enemies in the new room.
     """
-    config.current_room = config.room_set[room_name]
-    if isinstance(config.current_room, ExitRoom):
-        config.game_on = None
-        message = config.current_room.end_msg
+    cfg.current_room = cfg.rooms[room_name]
+    if isinstance(cfg.current_room, ExitRoom):
+        cfg.game_on = None
+        message = cfg.current_room.end_msg
         print(message)
         return message
-    message = config.current_room.entry_msg
+    message = cfg.current_room.entry_msg
     print(message)
-    if config.current_room.enemies:
+    if cfg.current_room.enemies:
         combat()
     return message
 
@@ -52,6 +53,6 @@ def move() -> None | Exception:
         print(e)
         return e
     unlock_if_locked(connection)
-    config.current_room.mark_as_explored()
+    cfg.current_room.mark_as_explored()
     move_to_room(connection.next_room_name)
     return

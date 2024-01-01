@@ -47,7 +47,7 @@ class Container(NamedObject, MayRequireItems):
             ]
             for item in self._contents:
                 if item.name[0] != "_":
-                    output_list.append(item.inv_name)
+                    output_list.append(f"- {item}")
             return "\n".join(output_list)
         return self._search_msg
 
@@ -250,6 +250,7 @@ class Room(NamedObject):
 
 class ExitRoom(NamedObject):
     """Class for rooms that serve as the end of the player's journey."""
+
     def __init__(self, name: str, end_msg: str) -> None:
         self._type = "ExitRoom"
         super().__init__(name)

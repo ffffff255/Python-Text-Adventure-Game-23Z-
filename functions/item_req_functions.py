@@ -1,7 +1,7 @@
 """Functions related to unlocking MayRequireItems objects."""
 
 from copy import deepcopy
-import config
+import config_files.cfg as cfg
 from classes.fundamental_classes import MayRequireItems
 from classes.errors import MissingKeyItemError
 
@@ -15,7 +15,7 @@ def check_req_items(obj: MayRequireItems) -> None:
     and the player doesn't have the required items.
     """
     req_item_names = obj.req_item_names
-    player_copy = deepcopy(config.player)
+    player_copy = deepcopy(cfg.player)
     for item_name in req_item_names:
         if item_name not in player_copy.inv_item_names:
             raise MissingKeyItemError(obj.no_req_item_msg)
@@ -34,12 +34,12 @@ def unlock_if_locked(obj: MayRequireItems) -> None:
     """
     if obj.is_locked:
         for item_name in obj.req_item_names:
-            item = config.player.get_inv_item(item_name)
+            item = cfg.player.get_inv_item(item_name)
             if item.has_limited_uses:
                 print(f"({item.use()})")
                 if item.is_depleted:
                     print(f"({item.depleted_msg})")
-                    config.player.remove_from_inv(item)
+                    cfg.player.remove_from_inv(item)
                 else:
                     print(f"(Remaining uses: {item.n_uses})")
         obj.unlock()

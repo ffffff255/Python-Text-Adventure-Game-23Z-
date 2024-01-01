@@ -2,14 +2,7 @@
     + replace print_sth() methods with @property sth() to return string values, handle printing in the command function
     - monkeypatch user inputs (low priority, class tests might be enough)
     + raise errors when player inputs an invalid object name so that they don't lose their turn in combat
-- add consumable Weapon durability drain on attacks
-- add empty print before use message in the use_item command
-    - consider standardising all object strings so that none start with \n
 - documentation:
     + docstrings
     - final README.md
-- restructurise classes and commands files:
-    + divide classes into class groups (item types, room content types, character types)
-    - move functions that aren't directly called through player commands to a separate functions file?
-+ allow invulnerability and instakilling through None value DEF/ATK (the player's values should win against the enemy)
 

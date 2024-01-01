@@ -1,6 +1,6 @@
 """Functions used to execute the "(un)equip" player commands."""
 
-import config
+import config_files.cfg as cfg
 from classes.item_classes import Item, Weapon, Armour
 from classes.errors import (
     EmptyInventoryError,
@@ -19,12 +19,12 @@ def get_equip_input() -> tuple[Item, int]:
     the player's inventory's item names.
     Raise ItemNotEquippableError if the chosen item isn't equippable.
     """
-    if not config.player.inv:
+    if not cfg.player.inv:
         raise EmptyInventoryError
     item_name = input("Which item would you like to equip?\n")
-    if item_name not in config.player.inv_item_names:
+    if item_name not in cfg.player.inv_item_names:
         raise InvalidInvItemError
-    item, item_index = config.player.get_inv_item(item_name, True)
+    item, item_index = cfg.player.get_inv_item(item_name, True)
     if not isinstance(item, (Weapon, Armour)):
         raise ItemNotEquippableError
     return item, item_index
@@ -42,10 +42,10 @@ def equip() -> None | Exception:
         return e
     match item:
         case Weapon():
-            config.player.weapon_index = item_index
+            cfg.player.weapon_index = item_index
             print(f"\nYou equipped the {item.name} as a weapon!")
         case Armour():
-            config.player.armour_index = item_index
+            cfg.player.armour_index = item_index
             print(f"\nYou equipped the {item.name} as armour!")
     return
 
@@ -55,9 +55,9 @@ def check_equipped_items() -> tuple[bool, bool]:
 
     Raise NoEquippedItemsError if the player has no equipped items.
     """
-    if not config.player.inv:
+    if not cfg.player.inv:
         raise EmptyInventoryError
-    equipment_status = config.player.equipment_status
+    equipment_status = cfg.player.equipment_status
     if equipment_status == (False, False):
         raise NoEquippedItemsError
     return equipment_status
@@ -76,13 +76,13 @@ def get_unequip_input() -> str:
 
 
 def unequip_weapon() -> None:
-    config.player.weapon_index = None
+    cfg.player.weapon_index = None
     print("\nYou unequipped your weapon!")
     return
 
 
 def unequip_armour() -> None:
-    config.player.armour_index = None
+    cfg.player.armour_index = None
     print("\nYou unequipped your armour!")
     return
 

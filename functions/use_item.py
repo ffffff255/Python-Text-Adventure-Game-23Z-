@@ -1,6 +1,6 @@
 """Functions used to execute the "use" player command."""
 
-import config
+import config_files.cfg as cfg
 from classes.item_classes import HealingItem
 from classes.errors import (
     EmptyInventoryError,
@@ -21,16 +21,16 @@ def get_use_item_input() -> HealingItem:
     Remove item from inventory and raise DepletedConsumableError
     if the item is depleted.
     """
-    if not config.player.inv:
+    if not cfg.player.inv:
         raise EmptyInventoryError
     item_name = input("Which item would you like to use?\n")
-    if item_name not in config.player.inv_item_names:
+    if item_name not in cfg.player.inv_item_names:
         raise InvalidInvItemError
-    item = config.player.get_inv_item(item_name)
+    item = cfg.player.get_inv_item(item_name)
     if not isinstance(item, HealingItem):
         raise ItemNotConsumableError
     if item.is_depleted:
-        config.player.remove_from_inv(item)
+        cfg.player.remove_from_inv(item)
         raise DepletedConsumableError
     return item
 
@@ -47,15 +47,12 @@ def use_item() -> None | Exception:
     except Exception as e:
         print(e)
         return e
-    prev_hp = config.player.hp
-    config.player.heal(item.heal_val)
-    hp_diff = config.player.hp - prev_hp
     print()
     print(item.use())
-    print(f"You regained {hp_diff} HP!")
+    print(cfg.player.heal(item.heal_val))
     if item.is_depleted:
         print(item.depleted_msg)
-        config.player.remove_from_inv(item)
+        cfg.player.remove_from_inv(item)
     else:
         print(f"Remaining uses: {item.n_uses}")
     return

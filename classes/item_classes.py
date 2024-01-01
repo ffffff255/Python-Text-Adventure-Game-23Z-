@@ -39,17 +39,6 @@ class Item(NamedObject, MayHaveLimitedUses):
         return f"{self._n_uses} use{'' if self._n_uses == 1 else 's'}"
 
     @property
-    def inv_name(self) -> str:
-        """String printed to represent the item in the player's inventory.
-
-        Displays item name and stats.
-        """
-        str_list = [f"- {self._name}"]
-        if self.has_limited_uses:
-            str_list.append(f" ({self.n_uses_str})")
-        return "".join(str_list)
-
-    @property
     def item_desc(self) -> str | None:
         """Item description, providing non-mechanical information.
 
@@ -64,6 +53,12 @@ class Item(NamedObject, MayHaveLimitedUses):
         Only used if the item is placed loosely in a room.
         """
         return self._placement_desc
+
+    def __str__(self) -> str:
+        str_list = [f"{self._name}"]
+        if self.has_limited_uses:
+            str_list.append(f"({self.n_uses_str})")
+        return " ".join(str_list)
 
 
 class Weapon(Item):
@@ -109,13 +104,11 @@ class Weapon(Item):
     def n_uses_str(self) -> str:
         return f"{self._n_uses} durability"
 
-    @property
-    def inv_name(self) -> str:
-        """String printed to represent the item in the player's inventory.
-
-        Displays item name, type, ATK value and (potentially) amount of uses.
-        """
-        str_list = [f"- {self._name} (Weapon: {self._atk} ATK"]
+    def __str__(self) -> str:
+        if self._atk is None:
+            str_list = [f"{self._name} (Weapon: Instakill"]
+        else:
+            str_list = [f"{self._name} (Weapon: {self._atk} ATK"]
         if self.has_limited_uses:
             str_list.append(f", {self.n_uses_str}")
         str_list.append(")")
@@ -165,13 +158,11 @@ class Armour(Item):
     def n_uses_str(self) -> str:
         return f"{self._n_uses} durability"
 
-    @property
-    def inv_name(self) -> str:
-        """String printed to represent the item in the player's inventory.
-
-        Displays item name, type, DEF value and (potentially) amount of uses.
-        """
-        str_list = [f"- {self._name} (Armour: {self._defence} DEF"]
+    def __str__(self) -> str:
+        if self._defence is None:
+            str_list = [f"{self._name} (Armour: Invulnerability"]
+        else:
+            str_list = [f"{self._name} (Armour: {self._defence} DEF"]
         if self.has_limited_uses:
             str_list.append(f", {self.n_uses_str}")
         str_list.append(")")
@@ -207,16 +198,11 @@ class HealingItem(Item):
         """Heal value. Item heals to full HP if the value is None."""
         return self._heal_val
 
-    @property
-    def inv_name(self) -> str:
-        """String printed to represent the item in the player's inventory.
-
-        Displays item name, type, heal value and (potentially) amount of uses.
-        """
-        if self._heal_val:
-            str_list = [f"- {self._name} (Healing Item: +{self._heal_val} HP"]
+    def __str__(self) -> str:
+        if self._heal_val is None:
+            str_list = [f"{self._name} (Healing Item: Full Heal"]
         else:
-            str_list = [f"- {self._name} (Healing Item: Full Heal"]
+            str_list = [f"{self._name} (Healing Item: +{self._heal_val} HP"]
         if self.has_limited_uses:
             str_list.append(f", {self.n_uses_str}")
         str_list.append(")")

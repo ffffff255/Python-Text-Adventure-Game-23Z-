@@ -59,9 +59,9 @@ class Enemy(NamedObject):
         """
         if dmg is None:
             self._hp = 0
-            return f"The {self._name} died!"
+            return f"\nThe {self._name} died!"
         if self._defence is None:
-            return f"The {self._name} is invulnerable!"
+            return f"\nThe {self._name} is invulnerable!"
         dmg_taken = dmg - self._defence
         str_list = [f"\nThe {self._name} took {dmg_taken} damage!"]
         self._hp -= dmg_taken
@@ -233,12 +233,51 @@ class Player:
         None value fully heals the player.
         If the heal causes the player's health to exceed max HP,
         set to max HP instead.
+        Return message signaling the regained health.
         """
+        prev_hp = self._hp
         if heal_val is None:
             self._hp = self._max_hp
         else:
             self._hp = min(self._hp + heal_val, self._max_hp)
-        return
+        hp_diff = self._hp - prev_hp
+        return f"You regained {hp_diff} HP!"
+
+    def use_weapon(self) -> str | None:
+        """Reduce equipped weapon uses.
+
+        Return messages indicating the lost use
+        and potentially weapon depletion.
+        Return None if the player doesn't have
+        a limited use weapon equipped.
+        """
+        if self.has_weapon and self.weapon.has_limited_uses:
+            str_list = [self.weapon.use()]
+            if self.weapon.is_depleted:
+                str_list.append(self.weapon.depleted_msg)
+                weapon = self.weapon
+                self._weapon_index = None
+                self.remove_from_inv(weapon)
+            return "\n".join(str_list)
+        return None
+
+    def use_armour(self) -> str | None:
+        """Reduce equipped armour uses.
+
+        Return messages indicating the lost use
+        and potentially armour depletion.
+        Return None if the player doesn't have
+        a limited use armour equipped.
+        """
+        if self.has_armour and self.armour.has_limited_uses:
+            str_list = [self.armour.use()]
+            if self.armour.is_depleted:
+                str_list.append(self.armour.depleted_msg)
+                armour = self.armour
+                self._armour_index = None
+                self.remove_from_inv(armour)
+            return "\n".join(str_list)
+        return None
 
     def take_dmg(self, dmg: int | None) -> str:
         """Lower player HP depending on the damage and the player's defence.
@@ -260,13 +299,9 @@ class Player:
             dmg_taken = max(0, dmg - self.defence)
             str_list = [f"You took {dmg_taken} damage!"]
             self._hp -= dmg_taken
-        if self.has_armour and self.armour.has_limited_uses:
-            str_list.append(self.armour.use())
-            if self.armour.is_depleted:
-                str_list.append(self.armour.depleted_msg)
-                armour = self.armour
-                self._armour_index = None
-                self.remove_from_inv(armour)
+        use_msg = self.use_armour()
+        if use_msg is not None:
+            str_list.append(use_msg)
         if not self.is_alive:
             str_list.append("You died!")
         message = "\n".join(str_list)
