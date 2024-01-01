@@ -3,8 +3,11 @@
     - monkeypatch user inputs (low priority, class tests might be enough)
     + raise errors when player inputs an invalid object name so that they don't lose their turn in combat
 + add item in-inventory-descriptions (during pick-up? maybe also after an "inspect" command?):
+    - add item desc display on pick up
     - add inspect command
 - add consumable Weapon durability drain on attacks
+- add empty print before use message in the use_item command
+    - consider standardising all object strings so that none start with \n
 - documentation:
     + docstrings
     - final README.md

@@ -37,8 +37,10 @@ def main() -> None:
         except Exception as e:
             print(e)
         else:
-            commands.COMMANDS.get(cmd)()
+            commands.COMMANDS[cmd]()
 
+    if config.game_on is None:  # None value signals completion of the game
+        return
     if config.player.is_alive:
         getting_input = True
         while getting_input:

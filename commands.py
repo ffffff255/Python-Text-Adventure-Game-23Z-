@@ -4,7 +4,12 @@ from json import dump
 from copy import deepcopy
 import config
 from classes.fundamental_classes import MayRequireItems
-from classes.dungeon_content_classes import Connection, Container, Interaction
+from classes.dungeon_content_classes import (
+    Connection,
+    Container,
+    Interaction,
+    ExitRoom,
+)
 from classes.item_classes import Item, Weapon, Armour, HealingItem
 import classes.errors as errors
 
@@ -68,6 +73,36 @@ def pick_up() -> None | Exception:
     config.player.add_to_inv(item)
     config.current_room.remove_item(item.name)
     print(f"\nYou picked up the {item.name}!")
+    if item.item_desc is not None:
+        print(item.item_desc)
+
+
+def get_inspect_input() -> str:
+    """Return description of item inputted by the player."""
+    if not config.player.inv:
+        raise errors.EmptyInventoryError
+    item_name = input("Which item would you like to inspect?\n")
+    if item_name not in config.player.inv_item_names:
+        raise errors.InvalidInvItemError
+    item = config.player.get_inv_item(item_name)
+    if item.item_desc is None:
+        raise errors.NoItemDescriptionError
+    return item.item_desc
+
+
+def inspect() -> None | Exception:
+    """Prompt input and inspect the chosen Item object.
+
+    Print the object's description, if it has one
+    and if it's in the player's inventory.
+    Print and return an exception object if an exception occurs.
+    """
+    try:
+        item_desc = get_inspect_input()
+    except Exception as e:
+        print(e)
+        return e
+    print(item_desc)
 
 
 def check_req_items(obj: MayRequireItems) -> None:
@@ -307,6 +342,11 @@ def move_to_room(room_name: str) -> str:
     Initiate combat if there are enemies in the new room.
     """
     config.current_room = config.room_set[room_name]
+    if isinstance(config.current_room, ExitRoom):
+        config.game_on = None
+        message = config.current_room.end_msg
+        print(message)
+        return message
     message = config.current_room.entry_msg
     print(message)
     if config.current_room.enemies:
@@ -404,10 +444,10 @@ def use_item() -> None | Exception:
     prev_hp = config.player.hp
     config.player.heal(item.heal_val)
     hp_diff = config.player.hp - prev_hp
-    print(f"\nUsing the {item.name}, you regained {hp_diff} HP!")
-    item.use()
+    print(item.use())
+    print(f"You regained {hp_diff} HP!")
     if item.is_depleted:
-        print("No more uses left.")
+        print(item.depleted_msg)
         config.player.remove_from_inv(item)
     else:
         print(f"Remaining uses: {item.n_uses}")
@@ -536,6 +576,7 @@ def exit_the_game() -> None:
 COMMANDS = {
     "look around": look_around,
     "pick up": pick_up,
+    "inspect": inspect,
     "search": search,
     "interact": interact,
     "inventory": show_inventory,

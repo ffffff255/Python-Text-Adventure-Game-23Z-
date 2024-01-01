@@ -2,7 +2,13 @@
 
 from json import JSONDecoder
 from .item_classes import Item, Weapon, Armour, HealingItem
-from .dungeon_content_classes import Container, Interaction, Connection, Room
+from .dungeon_content_classes import (
+    Container,
+    Interaction,
+    Connection,
+    Room,
+    ExitRoom,
+)
 from .character_classes import Enemy, Player
 
 
@@ -102,6 +108,11 @@ class CustomDecoder(JSONDecoder):
                     obj["_enemies"],
                     obj["_combat_msg"],
                     obj["_explored"],
+                )
+            case "ExitRoom":
+                return ExitRoom(
+                    obj["_name"],
+                    obj["_end_msg"],
                 )
             case "Player":
                 return Player(

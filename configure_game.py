@@ -10,6 +10,7 @@ from classes.dungeon_content_classes import (
     Connection,
     Container,
     Interaction,
+    ExitRoom,
 )
 from classes.item_classes import Weapon, Armour, HealingItem, Item
 
@@ -28,8 +29,8 @@ You return to the cold, dark dungeon cell.""",
     {
         "door": Connection(
             "corridor",
-            ["cell door key"],
-            """
+            req_item_names=["cell door key"],
+            no_req_item_msg="""
 The door is locked. You don't have a key.""",
         )
     },
@@ -37,30 +38,52 @@ The door is locked. You don't have a key.""",
         "bed": Container(
             "bed",
             [Item("cell door key", n_uses=1)],
-            """
+            search_msg="""
 You found a key under the bed.
 Perhaps you can escape with it?""",
         )
     },
     {
         "bed": Interaction(
-            [Weapon("bed leg", 6, n_uses=2)],
-            """
+            [
+                Weapon(
+                    "bed leg",
+                    6,
+                    item_desc="""
+Seems sturdy enough...""",
+                    n_uses=2,
+                    use_msg=(
+                        "You whack the enemy"
+                        " with your big stick. It cracks..."
+                    ),
+                )
+            ],
+            success_msg="""
 You broke one of the bed's legs and took it.""",
-            """
+            depleted_msg="""
 The bed has no more legs.""",
             n_uses=4,
         )
     },
     {
-        "handcuffs": Armour(
-            "handcuffs",
+        "shackles": Armour(
+            "shackles",
             1,
-            placement_desc="a pair of [handcuffs] in the corner",
+            item_desc="""
+They are comically large. Might even provide some minimal protection...""",
+            placement_desc="a pair of [shackles] in the corner",
             n_uses=1,
+            depleted_msg="""
+You broke free from the shackles you just put on yourself. Poetic.""",
         ),
         "apple": HealingItem(
-            "apple", 10, placement_desc="an [apple] on the bed"
+            "apple",
+            10,
+            use_msg="""You ate the apple. It's surprisingly tasty.""",
+            depleted_msg="""The apple is now in your stomach.""",
+            item_desc="""
+A rather pretty, red apple. You're getting hungry...""",
+            placement_desc="an [apple] on the bed",
         ),
     },
 )
@@ -82,8 +105,8 @@ You return to the long corridor.""",
         "right": Connection("armoury"),
         "forward": Connection(
             "guard room",
-            ["axe"],
-            """
+            req_item_names=["axe"],
+            no_req_item_msg="""
 The door leading forward is boarded up.
 You reckon you could get through, if only you had an axe...""",
         ),
@@ -102,15 +125,30 @@ There are no [door]s except the one through which you came in here.""",
 You return to the armoury.
 The goblin's corpse is rotting on the ground.""",
     {"door": Connection("corridor")},
-    {"goblin": Container("goblin", [Item("silver key", n_uses=1)])},
+    containers={
+        "goblin": Container(
+            "goblin",
+            [Item("silver key", n_uses=1)],
+            search_msg="""
+The goblin had a shiny, silver key. Note the past tense used here.
+Oddly enough, you don't see anything that could be opened by it
+inside this room. Maybe somewhere else...""",
+        )
+    },
     items={
         "brigandine": Armour(
-            "brigandine", 5, "a [brigandine] hanging on one of the stands"
+            "brigandine",
+            5,
+            item_desc="""
+Sturdy and well made. May also provide some warmth in this cold dungeon.""",
+            placement_desc="a [brigandine] hanging on one of the stands",
         ),
         "axe": Weapon(
             "axe",
             10,
-            "an [axe] leaning against the wall in a corner",
+            item_desc="""
+Sharp. Don't cut your finger.""",
+            placement_desc="an [axe] leaning against the wall in a corner",
         ),
     },
     enemies={"goblin": Enemy("goblin")},
@@ -121,6 +159,7 @@ He notices you, with malicious intent.""",
 guard_room = Room(
     "guard room",
     """
+You break some boards that were blocking your way through.
 You enter a large, mostly empty room with a bonfire in the middle.""",
     """
 This seems to have been a guard room.
@@ -132,23 +171,76 @@ Freshly killed orc [bodies] lie on the ground.
 You can also return to the [corridor].""",
     """
 You return to the warm guard room.""",
-    {"corridor": Connection("corridor")},
     {
+        "corridor": Connection("corridor"),
+        "metal door": Connection(
+            "emergency exit",
+            req_item_names=["_exitpass"],
+            no_req_item_msg="""
+The door doesn't budge. It doesn't seem to have a lock either...""",
+        ),
+    },
+    containers={
         "chest": Container(
             "chest",
             [
-                Item("a big ruby", n_uses=1),
-                Item("a piece of chalk", n_uses=1),
-                Item("a blood-stained note"),
+                Item(
+                    "big ruby",
+                    item_desc="""
+Beautiful and shiny. Almost makes you forget what
+you had to go through to get it. Almost.""",
+                    n_uses=1,
+                    use_msg="You insert the gem into the slot.",
+                    depleted_msg="It's now magically sealed to the wall.",
+                ),
+                Item(
+                    "piece of chalk",
+                    item_desc="""
+It's just a small piece of chalk. Smells nice, though.""",
+                    n_uses=1,
+                    depleted_msg="You used up the entire piece of chalk.",
+                ),
+                Item(
+                    "blood-stained note",
+                    item_desc="""
+The note reads:
+"In case of emergency, insert a precious gem into the EMERGENCY slot."
+On the back of the note, there is a runic script,
+which roughly translates to "EMERGENCY".
+At least you won't have any doubts how to write that.
+The blood seems to have been spilled by a papercut.""",
+                ),
             ],
             req_item_names=["silver key"],
-            no_req_item_msg="\nThe chest is locked. You don't have the key.",
+            no_req_item_msg="""
+The chest is locked. You don't have the key.""",
         ),
         "bodies": Container(
-            "bodies", [HealingItem("carrot", 15), Weapon("greatsword", 15)]
+            "bodies",
+            [
+                HealingItem(
+                    "carrot",
+                    15,
+                    2,
+                    use_msg="You took a bite of the carrot. Crunchy.",
+                    depleted_msg="No more carrot bites left.",
+                    item_desc="""
+A very long carrot. You reckon you could eat it in two bites.""",
+                ),
+                Weapon(
+                    "colossal sword",
+                    20,
+                    item_desc="""
+It's massive and brutal. Make sure to wield it with appropriate skill.""",
+                ),
+            ],
+            search_msg="""
+You looted the red orc's colossal sword
+and the green orc's... carrot.
+He might have been vegan. Or just had some eye issues.""",
         ),
     },
-    {
+    interactions={
         "scrawlings": Interaction(
             [Item("_exitpass", n_uses=1)],
             """
@@ -159,8 +251,8 @@ The giant door creaks...""",
             """
 A faint magical aura emanates from the rune markings.
 You can't do anything more.""",
-            ["a big ruby", "a piece of chalk"],
-            """
+            req_item_names=["big ruby", "piece of chalk"],
+            no_req_item_msg="""
 Part of the wall is covered in symbols drawn with chalk.
 They seem incomplete, especially since there's a big,
 empty slot in the middle. You don't have anything that could help, though.""",
@@ -174,16 +266,29 @@ empty slot in the middle. You don't have anything that could help, though.""",
 Two orcs are sitting near the bonfire.
 They don't seem very friendly.""",
 )
+exit_room = ExitRoom(
+    "emergency exit",
+    """
+You notice that a colourful light starts to shine above the metal doorway.
+Magical glyphs spark to life and form a chain of letters...
+"E M E R G E N C Y  E X I T".
+You push the door open and feel the breeze of the sea.
+
+Congratulations, you Escaped the Dungeon!
+The game is now over.
+""",
+)
 
 game_config = {
     "player": Player(),
-    "start room name": "dungeon cell",
+    "start room name": dungeon_cell.name,
     "combat round": None,
     "room set": {
-        "dungeon cell": dungeon_cell,
-        "corridor": corridor,
-        "armoury": armoury,
-        "guard room": guard_room,
+        dungeon_cell.name: dungeon_cell,
+        corridor.name: corridor,
+        armoury.name: armoury,
+        guard_room.name: guard_room,
+        exit_room.name: exit_room,
     },
 }
 

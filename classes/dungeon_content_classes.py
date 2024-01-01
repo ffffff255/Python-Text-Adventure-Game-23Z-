@@ -238,3 +238,15 @@ class Room(NamedObject):
 
     def mark_as_explored(self) -> None:
         self._explored = True
+
+
+class ExitRoom(NamedObject):
+    """Class for rooms that serve as the end of the player's journey."""
+    def __init__(self, name: str, end_msg: str) -> None:
+        self._type = "ExitRoom"
+        super().__init__(name)
+        self._end_msg = end_msg
+
+    @property
+    def end_msg(self) -> str:
+        return self._end_msg
