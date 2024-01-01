@@ -24,7 +24,7 @@ def test_armour_inv_name():
 
 def test_healing_item_inv_name():
     item1 = HealingItem("potion", 25, 2)
-    item2 = HealingItem("super potion")
+    item2 = HealingItem("super potion", None)
     assert item1.inv_name == "- potion (Healing Item: +25 HP, 2 uses)"
     assert item2.inv_name == "- super potion (Healing Item: Full Heal, 1 use)"
 

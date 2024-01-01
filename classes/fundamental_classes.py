@@ -17,7 +17,9 @@ class MayHaveLimitedUses:
 
     DEFAULT_DEPLETED_MSG = "No more uses left."
 
-    def __init__(self, n_uses: int = None, depleted_msg: str = None) -> None:
+    def __init__(
+        self, n_uses: int | None = None, depleted_msg: str | None = None
+    ) -> None:
         self._n_uses = n_uses
         self._depleted_msg = depleted_msg
 
@@ -58,7 +60,7 @@ class MayRequireItems:
     def __init__(
         self,
         req_item_names: list[str] = None,
-        no_req_item_msg: str = None,
+        no_req_item_msg: str | None = None,
     ) -> None:
         self._req_item_names = req_item_names if req_item_names else []
         self._no_req_item_msg = no_req_item_msg
@@ -68,7 +70,7 @@ class MayRequireItems:
         return self._req_item_names
 
     @property
-    def no_req_item_msg(self) -> str:
+    def no_req_item_msg(self) -> str | None:
         """String printed when the player doesn't have the req items."""
         return self._no_req_item_msg
 

@@ -1,4 +1,4 @@
-"""File used to conveniently configure dungeon rooms.
+"""File used to conveniently configure the game.
 
 Running it makes the config file easily readable.
 """
@@ -54,9 +54,14 @@ The bed has no more legs.""",
     },
     {
         "handcuffs": Armour(
-            "handcuffs", 1, "a pair of [handcuffs] in the corner", 1
+            "handcuffs",
+            1,
+            placement_desc="a pair of [handcuffs] in the corner",
+            n_uses=1,
         ),
-        "apple": HealingItem("apple", 10, room_desc="an [apple] on the bed"),
+        "apple": HealingItem(
+            "apple", 10, placement_desc="an [apple] on the bed"
+        ),
     },
 )
 corridor = Room(
@@ -111,7 +116,7 @@ The goblin's corpse is rotting on the ground.""",
     enemies={"goblin": Enemy("goblin")},
     combat_msg="""
 There is also a goblin inside the room.
-He notices you, with malicious intent."""
+He notices you, with malicious intent.""",
 )
 guard_room = Room(
     "guard room",
@@ -167,7 +172,7 @@ empty slot in the middle. You don't have anything that could help, though.""",
     },
     combat_msg="""
 Two orcs are sitting near the bonfire.
-They don't seem very friendly."""
+They don't seem very friendly.""",
 )
 
 game_config = {

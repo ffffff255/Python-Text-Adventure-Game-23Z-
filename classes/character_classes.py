@@ -20,8 +20,8 @@ class Enemy(NamedObject):
         name: str,
         hp: int = DEFAULT_ENEMY_HP,
         max_hp: int = DEFAULT_ENEMY_HP,
-        atk: int = DEFAULT_ENEMY_ATK,
-        defence: int = DEFAULT_ENEMY_DEF,
+        atk: int | None = DEFAULT_ENEMY_ATK,
+        defence: int | None = DEFAULT_ENEMY_DEF,
     ) -> None:
         self._type = "Enemy"
         super().__init__(name)
@@ -39,27 +39,39 @@ class Enemy(NamedObject):
         return self._max_hp
 
     @property
-    def atk(self) -> int:
+    def atk(self) -> int | None:
+        """Enemy attack power.
+
+        None value causes instakill unless the player
+        is invulnerable (if the player's DEF is also None)
+        """
         return self._atk
 
-    def take_dmg(self, dmg: int) -> str:
+    def take_dmg(self, dmg: int | None) -> str:
         """Reduce hp by damage (reduced by DEF).
 
-        Print and return messages signaling the damage
+        Insta-kill if the damage is None.
+        Enemy is invulnerable to normal damage
+        if their DEF is None.
+        Return message signaling the damage
         and potentially the enemy's death.
         """
+        if dmg is None:
+            self._hp = 0
+            return f"The {self._name} died!"
+        if self._defence is None:
+            return f"The {self._name} is invulnerable!"
         dmg_taken = dmg - self._defence
         str_list = [f"\nThe {self._name} took {dmg_taken} damage!"]
         self._hp -= dmg_taken
         if self._hp < 0:
             str_list.append(f"The {self._name} died!")
         message = "\n".join(str_list)
-        print(message)
         return message
 
     @property
     def is_dead(self) -> bool:
-        return self._hp < 1
+        return self._hp <= 0
 
 
 class Player:
@@ -69,11 +81,11 @@ class Player:
         self,
         hp: int = DEFAULT_PLAYER_HP,
         max_hp: int = DEFAULT_PLAYER_HP,
-        unarmed_atk: int = DEFAULT_PLAYER_ATK,
-        unarmoured_def: int = DEFAULT_PLAYER_DEF,
+        unarmed_atk: int | None = DEFAULT_PLAYER_ATK,
+        unarmoured_def: int | None = DEFAULT_PLAYER_DEF,
         inv: list[Item] = None,
-        weapon_index: int = None,
-        armour_index: int = None,
+        weapon_index: int | None = None,
+        armour_index: int | None = None,
     ) -> None:
         self._type = "Player"
         self._hp = hp
@@ -122,7 +134,7 @@ class Player:
 
     @property
     def weapon_index(self) -> int:
-        """Points to the item which is equipped as the player's weapon."""
+        """Index of the item which is equipped as the player's weapon."""
         return self._weapon_index
 
     @weapon_index.setter
@@ -139,10 +151,12 @@ class Player:
         return self._inv[self._weapon_index]
 
     @property
-    def atk(self) -> int:
+    def atk(self) -> int | None:
         """Player attack power, possibly overridden by their weapon.
 
         Determines damage dealt to enemy upon attack.
+        None value instakills enemies even if they're invulnerable
+        (if their DEF is None).
         """
         if self.has_weapon:
             return self.weapon.atk
@@ -151,7 +165,7 @@ class Player:
 
     @property
     def armour_index(self) -> int:
-        """Points to the item which is equipped as the player's armour."""
+        """Index of the item which is equipped as the player's armour."""
         return self._armour_index
 
     @armour_index.setter
@@ -168,8 +182,11 @@ class Player:
         return self._inv[self._armour_index]
 
     @property
-    def defence(self) -> int:
-        """Player defence stat, lowers incoming damage by its flat value."""
+    def defence(self) -> int | None:
+        """Player defence stat, lowers incoming damage by its flat value.
+
+        None value makes the player invulnerable even if the enemy instakills
+        (if their DMG is None)."""
         if self.has_armour:
             return self.armour.defence
         else:
@@ -183,7 +200,7 @@ class Player:
     def remove_from_inv(self, item: Item) -> None:
         """Remove an item from the player's inventory.
 
-        Requires updating the equipped item indexes
+        Update the equipped item indexes
         to avoid having them point to wrong items.
         """
         match self.equipment_status:
@@ -204,28 +221,38 @@ class Player:
                 self._weapon_index = self.inv_item_names.index(weapon_name)
                 self._armour_index = self.inv_item_names.index(armour_name)
 
-    def heal(self, heal_val: int = None) -> None:
-        """Heal the player by a given value (or to full, by default).
+    def heal(self, heal_val: int | None) -> None:
+        """Heal the player by a given value.
 
+        None value fully heals the player.
         If the heal causes the player's health to exceed max HP,
         set to max HP instead.
         """
-        if heal_val:
-            self._hp = min(self._hp + heal_val, self._max_hp)
-        else:
+        if heal_val is None:
             self._hp = self._max_hp
+        else:
+            self._hp = min(self._hp + heal_val, self._max_hp)
 
-    def take_dmg(self, dmg: int) -> str:
+    def take_dmg(self, dmg: int | None) -> str:
         """Lower player HP depending on the damage and the player's defence.
 
-        Print and return messages signaling the damage
+        Player is invulnerable (takes no damage) if their DEF is None.
+        Instakill if the DMG is None and the player isn't invulnerable.
+        May break armour (remove it from inv) if the armour
+        has limited uses and becomes depleted after taking damage.
+        Return message signaling the damage
         and potentially the player's death.
         """
-        dmg_taken = dmg - self.defence
-        if dmg_taken < 0:
-            dmg_taken = 0
-        str_list = [f"You took {dmg_taken} damage!"]
-        self._hp -= dmg_taken
+
+        if dmg is None and self.defence is not None:
+            self._hp = 0
+            return "You died!"
+        if self.defence is None:
+            str_list = ["You are invulnerable!"]
+        else:
+            dmg_taken = max(0, dmg - self.defence)
+            str_list = [f"You took {dmg_taken} damage!"]
+            self._hp -= dmg_taken
         if self.has_armour and self.armour.has_limited_uses:
             str_list.append(self.armour.use())
             if self.armour.is_depleted:
@@ -233,8 +260,7 @@ class Player:
                 armour = self.armour
                 self._armour_index = None
                 self.remove_from_inv(armour)
-        if self._hp < 0:
+        if not self.is_alive:
             str_list.append("You died!")
         message = "\n".join(str_list)
-        print(message)
         return message

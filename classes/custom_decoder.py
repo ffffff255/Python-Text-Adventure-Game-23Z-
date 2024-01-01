@@ -22,7 +22,8 @@ class CustomDecoder(JSONDecoder):
             case "Item":
                 return Item(
                     obj["_name"],
-                    obj["_room_desc"],
+                    obj["_item_desc"],
+                    obj["_placement_desc"],
                     obj["_n_uses"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
@@ -31,7 +32,8 @@ class CustomDecoder(JSONDecoder):
                 return Weapon(
                     obj["_name"],
                     obj["_atk"],
-                    obj["_room_desc"],
+                    obj["_item_desc"],
+                    obj["_placement_desc"],
                     obj["_n_uses"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
@@ -40,7 +42,8 @@ class CustomDecoder(JSONDecoder):
                 return Armour(
                     obj["_name"],
                     obj["_defence"],
-                    obj["_room_desc"],
+                    obj["_item_desc"],
+                    obj["_placement_desc"],
                     obj["_n_uses"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
@@ -52,7 +55,8 @@ class CustomDecoder(JSONDecoder):
                     obj["_n_uses"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
-                    obj["_room_desc"],
+                    obj["_item_desc"],
+                    obj["_placement_desc"],
                 )
             case "Container":
                 return Container(

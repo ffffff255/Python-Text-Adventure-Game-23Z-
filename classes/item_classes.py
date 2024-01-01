@@ -9,14 +9,16 @@ class Item(NamedObject, MayHaveLimitedUses):
     def __init__(
         self,
         name: str,
-        room_desc: str = None,
-        n_uses: int = None,
-        use_msg: str = None,
-        depleted_msg: str = None,
+        item_desc: str | None = None,
+        placement_desc: str | None = None,
+        n_uses: int | None = None,
+        use_msg: str | None = None,
+        depleted_msg: str | None = None,
     ) -> None:
         self._type = "Item"
         NamedObject.__init__(self, name)
-        self._room_desc = room_desc
+        self._item_desc = item_desc
+        self._placement_desc = placement_desc
         MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
         self._use_msg = use_msg
 
@@ -47,12 +49,20 @@ class Item(NamedObject, MayHaveLimitedUses):
         return "".join(str_list)
 
     @property
-    def room_desc(self) -> str:
+    def item_desc(self) -> str | None:
+        """Item description, providing non-mechanical information.
+
+        Displayed on pick up and after inspection.
+        """
+        return self._item_desc
+
+    @property
+    def placement_desc(self) -> str | None:
         """Description of the item's placement in a room.
 
         Only used if the item is placed loosely in a room.
         """
-        return self._room_desc
+        return self._placement_desc
 
 
 class Weapon(Item):
@@ -63,20 +73,26 @@ class Weapon(Item):
     def __init__(
         self,
         name: str,
-        atk: int,
-        room_desc: str = None,
-        n_uses: int = None,
-        use_msg: str = None,
-        depleted_msg: str = None,
+        atk: int | None,
+        item_desc: str | None = None,
+        placement_desc: str | None = None,
+        n_uses: int | None = None,
+        use_msg: str | None = None,
+        depleted_msg: str | None = None,
     ) -> None:
         self._type = "Weapon"
         self._atk = atk
-        super().__init__(name, room_desc, n_uses, use_msg, depleted_msg)
+        super().__init__(
+            name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
+        )
         self._type = "Weapon"
 
     @property
-    def atk(self) -> int:
-        """Amount of damage dealt to enemy upon attack."""
+    def atk(self) -> int | None:
+        """Amount of damage dealt to enemy upon attack.
+
+        The weapon instakills if the value is None.
+        """
         return self._atk
 
     def use(self) -> str:
@@ -112,20 +128,26 @@ class Armour(Item):
     def __init__(
         self,
         name: str,
-        defence: int,
-        room_desc: str = None,
-        n_uses: int = None,
-        use_msg: str = None,
-        depleted_msg: str = None,
+        defence: int | None,
+        item_desc: str | None = None,
+        placement_desc: str | None = None,
+        n_uses: int | None = None,
+        use_msg: str | None = None,
+        depleted_msg: str | None = None,
     ) -> None:
         self._type = "Armour"
         self._defence = defence
-        super().__init__(name, room_desc, n_uses, use_msg, depleted_msg)
+        super().__init__(
+            name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
+        )
         self._type = "Armour"
 
     @property
-    def defence(self) -> int:
-        """Reduces damage taken by a flat value."""
+    def defence(self) -> int | None:
+        """Reduces damage taken by a flat value.
+
+        The armour provides invulnerability if the value is None.
+        """
         return self._defence
 
     def use(self) -> str:
@@ -162,19 +184,22 @@ class HealingItem(Item):
     def __init__(
         self,
         name: str,
-        heal_val: int = None,
-        n_uses: int = 1,
-        use_msg: str = None,
-        depleted_msg: str = None,
-        room_desc: str = None,
+        heal_val: int | None,
+        n_uses: int | None = 1,
+        use_msg: str | None = None,
+        depleted_msg: str | None = None,
+        item_desc: str | None = None,
+        placement_desc: str | None = None,
     ) -> None:
         self._type = "HealingItem"
         self._heal_val = heal_val
-        super().__init__(name, room_desc, n_uses, use_msg, depleted_msg)
+        super().__init__(
+            name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
+        )
         self._type = "HealingItem"
 
     @property
-    def heal_val(self) -> int:
+    def heal_val(self) -> int | None:
         """Heal value. Item heals to full HP if the value is None."""
         return self._heal_val
 

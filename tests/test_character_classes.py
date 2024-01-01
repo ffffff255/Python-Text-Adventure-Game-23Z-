@@ -67,7 +67,7 @@ def test_player_inv():
 
 def test_player_health():
     player = Player(20, 100, unarmoured_def=2)
-    player.heal()
+    player.heal(None)
     assert player.hp == 100
     assert player.is_alive is True
 

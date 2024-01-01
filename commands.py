@@ -462,7 +462,7 @@ def combat() -> None | int:
                     player_turn = False
         for enemy in config.current_room.enemies.values():
             print(f"The {enemy.name} attacks!")
-            config.player.take_dmg(enemy.atk)
+            print(config.player.take_dmg(enemy.atk))
         print()
         combat_round += 1
     if config.player.is_alive:
@@ -508,7 +508,7 @@ def attack() -> None | Exception:
             print(e)
             return e
     enemy = config.current_room.enemies[enemy_name]
-    enemy.take_dmg(config.player.atk)
+    print(enemy.take_dmg(config.player.atk))
     if enemy.is_dead:
         config.current_room.remove_enemy(enemy_name)
 

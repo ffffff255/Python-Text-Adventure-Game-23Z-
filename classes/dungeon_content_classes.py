@@ -19,9 +19,9 @@ class Container(NamedObject, MayRequireItems):
         self,
         name: str,
         contents: list[Item],
-        search_msg: str = None,
+        search_msg: str | None = None,
         req_item_names: list[str] = None,
-        no_req_item_msg: str = None,
+        no_req_item_msg: str | None = None,
     ) -> None:
         self._type = "Container"
         NamedObject.__init__(self, name)
@@ -36,10 +36,11 @@ class Container(NamedObject, MayRequireItems):
 
     @property
     def search_msg(self) -> str:
-        """String printed when the player searches the object."""
-        if self._search_msg:
-            return self._search_msg
-        else:
+        """String printed when the player searches the object.
+
+        Doesn't show hidden items (items with names that start with _)
+        """
+        if self._search_msg is None:
             output_list = [
                 f"\nIn the {self._name} you find:",
             ]
@@ -47,6 +48,7 @@ class Container(NamedObject, MayRequireItems):
                 if item.name[0] != "_":
                     output_list.append(item.inv_name)
             return "\n".join(output_list)
+        return self._search_msg
 
     def empty(self) -> None:
         """Empty the container."""
@@ -69,8 +71,8 @@ class Interaction(MayRequireItems, MayHaveLimitedUses):
         success_msg: str,
         depleted_msg: str,
         req_item_names: list[str] = None,
-        no_req_item_msg: str = None,
-        n_uses: int = 1,
+        no_req_item_msg: str | None = None,
+        n_uses: int | None = 1,
     ):
         self._type = "Interaction"
         self._reward = reward
@@ -101,7 +103,7 @@ class Connection(MayRequireItems):
         self,
         next_room_name: str,
         req_item_names: list[str] = None,
-        no_req_item_msg: str = None,
+        no_req_item_msg: str | None = None,
     ) -> None:
         self._type = "Connection"
         self._next_room_name = next_room_name
@@ -127,7 +129,7 @@ class Room(NamedObject):
         interactions: dict[str, Interaction] = None,
         items: dict[str, Item] = None,
         enemies: dict[str, Enemy] = None,
-        combat_msg: str = None,
+        combat_msg: str | None = None,
         explored: bool = False,
     ) -> None:
         self._type = "Room"
@@ -184,7 +186,7 @@ class Room(NamedObject):
         """Description of loose items and their placement in the room."""
         if self._items:
             desc_intro = "There are some items in the room:\n"
-            item_descs = [item.room_desc for item in self.item_list]
+            item_descs = [item.placement_desc for item in self.item_list]
             item_descs[0] = item_descs[0].capitalize()
             return desc_intro + ",\n".join(item_descs) + "."
         else:
@@ -194,9 +196,6 @@ class Room(NamedObject):
     def total_decription(self) -> str:
         """Description of both the room and the loose items within it."""
         return "\n".join((self._description, self.item_descriptions))
-
-    def mark_as_explored(self) -> None:
-        self._explored = True
 
     @property
     def enemies(self) -> dict[str, Enemy]:
@@ -236,3 +235,6 @@ class Room(NamedObject):
     @property
     def interaction_names(self) -> list[str]:
         return list(self._interactions.keys())
+
+    def mark_as_explored(self) -> None:
+        self._explored = True

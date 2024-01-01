@@ -60,9 +60,13 @@ def test_room_messages():
         "\nYou return to the arena.",
         {},
         items={
-            "rock": Weapon("rock", 6, "a [rock] lying on the ground"),
+            "rock": Weapon(
+                "rock", 6, placement_desc="a [rock] lying on the ground"
+            ),
             "suit of armour": Armour(
-                "plate armour", 15, "an abandoned [suit of armour]"
+                "plate armour",
+                15,
+                placement_desc="an abandoned [suit of armour]",
             ),
         },
     )
