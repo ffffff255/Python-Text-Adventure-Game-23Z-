@@ -28,6 +28,7 @@ class Container(NamedObject, MayRequireItems):
         self._contents = contents
         self._search_msg = search_msg
         MayRequireItems.__init__(self, req_item_names, no_req_item_msg)
+        return
 
     @property
     def contents(self) -> list[Item]:
@@ -53,6 +54,7 @@ class Container(NamedObject, MayRequireItems):
     def empty(self) -> None:
         """Empty the container."""
         self._contents = []
+        return
 
     @property
     def is_empty(self) -> bool:
@@ -73,13 +75,14 @@ class Interaction(MayRequireItems, MayHaveLimitedUses):
         req_item_names: list[str] = None,
         no_req_item_msg: str | None = None,
         n_uses: int | None = 1,
-    ):
+    ) -> None:
         self._type = "Interaction"
         self._reward = reward
         self._success_msg = success_msg
         self._depleted_msg = depleted_msg
         MayRequireItems.__init__(self, req_item_names, no_req_item_msg)
         MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
+        return
 
     @property
     def reward(self) -> list[Item]:
@@ -108,6 +111,7 @@ class Connection(MayRequireItems):
         self._type = "Connection"
         self._next_room_name = next_room_name
         super().__init__(req_item_names, no_req_item_msg)
+        return
 
     @property
     def next_room_name(self) -> str:
@@ -144,6 +148,7 @@ class Room(NamedObject):
         self._enemies = enemies if enemies else {}
         self._combat_msg = combat_msg
         self._explored = explored
+        return
 
     @property
     def entry_msg(self) -> str:
@@ -180,6 +185,7 @@ class Room(NamedObject):
 
     def remove_item(self, item_name: str) -> None:
         self._items.pop(item_name)
+        return
 
     @property
     def item_descriptions(self) -> str:
@@ -208,6 +214,7 @@ class Room(NamedObject):
 
     def remove_enemy(self, enemy_name: str) -> None:
         self._enemies.pop(enemy_name)
+        return
 
     @property
     def connections(self) -> dict[str, Connection]:
@@ -238,6 +245,7 @@ class Room(NamedObject):
 
     def mark_as_explored(self) -> None:
         self._explored = True
+        return
 
 
 class ExitRoom(NamedObject):
@@ -246,6 +254,7 @@ class ExitRoom(NamedObject):
         self._type = "ExitRoom"
         super().__init__(name)
         self._end_msg = end_msg
+        return
 
     @property
     def end_msg(self) -> str:

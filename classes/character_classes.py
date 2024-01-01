@@ -29,6 +29,7 @@ class Enemy(NamedObject):
         self._max_hp = max_hp
         self._atk = atk
         self._defence = defence
+        return
 
     @property
     def hp(self) -> int:
@@ -95,6 +96,7 @@ class Player:
         self._inv = inv if inv else []
         self._weapon_index = weapon_index
         self._armour_index = armour_index
+        return
 
     @property
     def hp(self) -> int:
@@ -131,6 +133,7 @@ class Player:
 
     def add_to_inv(self, item: Item) -> None:
         self._inv.append(item)
+        return
 
     @property
     def weapon_index(self) -> int:
@@ -140,6 +143,7 @@ class Player:
     @weapon_index.setter
     def weapon_index(self, new_index: int) -> None:
         self._weapon_index = new_index
+        return
 
     @property
     def has_weapon(self) -> bool:
@@ -169,8 +173,9 @@ class Player:
         return self._armour_index
 
     @armour_index.setter
-    def armour_index(self, new_index: int) -> int:
+    def armour_index(self, new_index: int) -> None:
         self._armour_index = new_index
+        return
 
     @property
     def has_armour(self) -> bool:
@@ -220,6 +225,7 @@ class Player:
                 self._inv.remove(item)
                 self._weapon_index = self.inv_item_names.index(weapon_name)
                 self._armour_index = self.inv_item_names.index(armour_name)
+        return
 
     def heal(self, heal_val: int | None) -> None:
         """Heal the player by a given value.
@@ -232,6 +238,7 @@ class Player:
             self._hp = self._max_hp
         else:
             self._hp = min(self._hp + heal_val, self._max_hp)
+        return
 
     def take_dmg(self, dmg: int | None) -> str:
         """Lower player HP depending on the damage and the player's defence.

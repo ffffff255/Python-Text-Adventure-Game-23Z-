@@ -15,10 +15,11 @@ from .character_classes import Enemy, Player
 class CustomDecoder(JSONDecoder):
     """Decoder used to load game config/save JSON files."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, **kwargs) -> None:
         JSONDecoder.__init__(
             self, object_hook=self.object_hook, *args, **kwargs
         )
+        return
 
     def object_hook(self, obj):
         if "_type" not in obj:

@@ -1,4 +1,7 @@
-"""Classes unintended to be directly used for objects in the game."""
+"""Superclasses for the game's objects.
+
+Unintended to be used directly in the game.
+"""
 
 
 class NamedObject:
@@ -6,6 +9,7 @@ class NamedObject:
 
     def __init__(self, name: str) -> None:
         self._name = name
+        return
 
     @property
     def name(self) -> str:
@@ -22,6 +26,7 @@ class MayHaveLimitedUses:
     ) -> None:
         self._n_uses = n_uses
         self._depleted_msg = depleted_msg
+        return
 
     @property
     def has_limited_uses(self) -> bool:
@@ -38,6 +43,7 @@ class MayHaveLimitedUses:
         and the Interaction class.
         """
         self._n_uses -= 1
+        return
 
     @property
     def is_depleted(self) -> bool:
@@ -64,6 +70,7 @@ class MayRequireItems:
     ) -> None:
         self._req_item_names = req_item_names if req_item_names else []
         self._no_req_item_msg = no_req_item_msg
+        return
 
     @property
     def req_item_names(self) -> list[str]:
@@ -85,3 +92,4 @@ class MayRequireItems:
         with the required items.
         """
         self._req_item_names = []
+        return

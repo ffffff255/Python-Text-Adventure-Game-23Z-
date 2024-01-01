@@ -21,6 +21,7 @@ class Item(NamedObject, MayHaveLimitedUses):
         self._placement_desc = placement_desc
         MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
         self._use_msg = use_msg
+        return
 
     def use(self) -> str:
         """Reduce remaining uses by 1 and return a use message.
@@ -86,6 +87,7 @@ class Weapon(Item):
             name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
         )
         self._type = "Weapon"
+        return
 
     @property
     def atk(self) -> int | None:
@@ -141,6 +143,7 @@ class Armour(Item):
             name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
         )
         self._type = "Armour"
+        return
 
     @property
     def defence(self) -> int | None:
@@ -197,6 +200,7 @@ class HealingItem(Item):
             name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
         )
         self._type = "HealingItem"
+        return
 
     @property
     def heal_val(self) -> int | None:

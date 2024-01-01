@@ -1,0 +1,43 @@
+"""Functions used to execute the "search" player command."""
+
+import config
+from .mayreqitems_functions import check_req_items, unlock_if_locked
+from classes.dungeon_content_classes import Container
+from classes.errors import InvalidContainerError, EmptyContainerError
+
+
+def get_search_input() -> Container:
+    """Return container inputted by the player and its key item name.
+
+    Raise InvalidContainerError if the inputted name
+    doesn't match the current room's container names.
+    Raise EmptyContainerError if the chosen container
+    is empty.
+    """
+    container_name = input("What would you like to search?\n")
+    if container_name not in config.current_room.container_names:
+        raise InvalidContainerError
+    container = config.current_room.containers[container_name]
+    if container.is_empty:
+        raise EmptyContainerError
+    return container
+
+
+def search() -> None | Exception:
+    """Prompt input and search the chosen container object.
+
+    Move the object's contents to the player's inventory,
+    if the object is inside the current room and isn't empty.
+    Print and return an exception object if an exception occurs.
+    """
+    try:
+        container = get_search_input()
+        check_req_items(container)
+    except Exception as e:
+        print(e)
+        return e
+    unlock_if_locked(container)
+    print(container.search_msg)
+    for item in container.contents:
+        config.player.add_to_inv(item)
+    container.empty()

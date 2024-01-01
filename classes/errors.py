@@ -14,6 +14,7 @@ class InvalidCommandError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class InvalidDirectionError(Exception):
@@ -28,6 +29,7 @@ class InvalidDirectionError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class MissingKeyItemError(Exception):
@@ -40,6 +42,7 @@ class MissingKeyItemError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class InvalidEnemyError(Exception):
@@ -52,6 +55,7 @@ class InvalidEnemyError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class InvalidLooseItemError(Exception):
@@ -66,6 +70,7 @@ class InvalidLooseItemError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class InvalidContainerError(Exception):
@@ -80,6 +85,7 @@ class InvalidContainerError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class EmptyContainerError(Exception):
@@ -87,8 +93,9 @@ class EmptyContainerError(Exception):
 
     DEFAULT_MSG = "\nYou find nothing useful."
 
-    def __init__(self, msg=DEFAULT_MSG) -> None:
+    def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class InvalidInteractionError(Exception):
@@ -103,6 +110,7 @@ class InvalidInteractionError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class DepletedInteractionError(Exception):
@@ -110,6 +118,7 @@ class DepletedInteractionError(Exception):
 
     def __init__(self, msg: str) -> None:
         super().__init__(msg)
+        return
 
 
 class EmptyInventoryError(Exception):
@@ -123,6 +132,7 @@ class EmptyInventoryError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class InvalidInvItemError(Exception):
@@ -137,6 +147,7 @@ class InvalidInvItemError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class ItemNotConsumableError(Exception):
@@ -146,6 +157,7 @@ class ItemNotConsumableError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class ItemNotEquippableError(Exception):
@@ -155,6 +167,7 @@ class ItemNotEquippableError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class InvalidUnequipInputError(Exception):
@@ -168,6 +181,7 @@ class InvalidUnequipInputError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class NoEquippedItemsError(Exception):
@@ -177,6 +191,7 @@ class NoEquippedItemsError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
 
 
 class DepletedConsumableError(Exception):
@@ -190,3 +205,14 @@ class DepletedConsumableError(Exception):
 
     def __init__(self, msg: str = DEFAULT_MSG) -> None:
         super().__init__(msg)
+        return
+
+
+class NoItemDescriptionError(Exception):
+    """Raised when the player tries to inspect an item without an item_desc."""
+
+    DEFAULT_MSG = "\nNo description."
+
+    def __init__(self, msg: str = DEFAULT_MSG) -> None:
+        super().__init__(msg)
+        return
