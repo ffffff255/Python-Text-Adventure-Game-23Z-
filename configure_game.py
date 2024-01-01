@@ -96,7 +96,7 @@ All you see is a long, dark corridor.""",
     """
 The corridor is empty. It seems that there have been other cells
 on the left side of it, but they've completely collapsed
-and the rubble is impossible to clear.
+and the rubble seems impossible to clear.
 The corridor leads into two directions: [forward] and [right].
 You may also go back into your cell, through the [door].""",
     """
@@ -111,6 +111,7 @@ You return to the long corridor.""",
 The door leading forward is boarded up.
 You reckon you could get through, if only you had an axe...""",
         ),
+        "left": Connection("crawling through the rubble"),
     },
 )
 armoury = Room(
@@ -153,9 +154,9 @@ Sharp. Don't cut your finger.""",
         ),
     },
     enemies={"goblin": Enemy("goblin")},
-    combat_msg="""
-There is also a goblin inside the room.
-He notices you, with malicious intent.""",
+    combat_msg="""There is also a goblin inside the room.
+He notices you, with malicious intent.
+""",
 )
 guard_room = Room(
     "guard room",
@@ -263,9 +264,9 @@ empty slot in the middle. You don't have anything that could help, though.""",
         "green orc": Enemy("green orc", 20, 20, 10, 5),
         "red orc": Enemy("red orc", 15, 15, 20, 2),
     },
-    combat_msg="""
-Two orcs are sitting near the bonfire.
-They don't seem very friendly.""",
+    combat_msg="""Two orcs are sitting near the bonfire.
+They don't seem very friendly.
+""",
 )
 exit_room = ExitRoom(
     "emergency exit",
@@ -279,6 +280,20 @@ Congratulations, you Escaped the Dungeon!
 The game is now over.
 """,
 )
+secret_room = ExitRoom(
+    "crawling through the rubble",
+    """
+Despite everything, you attempt to go left, through the pile of rubble.
+It takes you a while, but, out of pure desperation, you manage to find
+the necessary strength and ultimately prevail in this impossible task.
+One of the rooms in the collapsed part of the dungeon has a huge hole,
+with a cold wind blowing through it. You pass through the hole
+and notice that you're in the middle of a dark forest.
+
+Congratulations, you Escaped the Dungeon in an unorthodox way!
+I hope you're content. If not, start over and don't go left.
+"""
+)
 
 game_config = {
     "player": Player(),
@@ -290,6 +305,7 @@ game_config = {
         armoury.name: armoury,
         guard_room.name: guard_room,
         exit_room.name: exit_room,
+        secret_room.name: secret_room,
     },
 }
 
