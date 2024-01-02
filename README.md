@@ -84,10 +84,11 @@ Przykładowym przedmiotem leczniczym jest cokolwiek, co może wpłynąć na korz
 **Opis formatu konfiguracji gry**  
 
 Stan gry zapisywany jest jako słownik z czterema kluczami:
-- "player": obiekt Player, który określa stan postaci gracza do wczytania w momencie rozpoczęcia gry
-- "start room name": string, który określa nazwę pomieszczenia, w którym ma się rozpocząć gra
-- "combat round": integer, który określa rundę walki, od której ma się zacząć gra (w przypadku braku walki wartość None)
-- "rooms": dict[str, Room], słownik pomieszczeń stanowiących świat gry, jako klucz podajemy nazwę pomieszczenia, zaś jako wartość odpowiedni obiekt Room  
+- "player": (Player) wartość określa stan postaci gracza do wczytania w momencie rozpoczęcia gry
+- "start room name": (str) wartość określa nazwę pomieszczenia, w którym ma się rozpocząć gra
+- "combat round": (int) wartość określa rundę walki, od której ma się zacząć gra (w przypadku braku walki wartość None)
+- "rooms": (dict[str, Room]) wartość to słownik pomieszczeń stanowiących świat gry,  
+w tym słowniku jako klucze podajemy nazwy pomieszczeń, zaś jako wartości odpowiednie obiekty Room  
 
 Grę można w wygodny i intuicyjny sposób skonfigurować, tworząc odpowiednie zmienne w pliku *configure_game.py*.   
 Standardowo plik ten zawiera zmienne do konfiguracji przykładowej gry demonstrującej możliwości programu (zapisanej w *game_config.json*).  

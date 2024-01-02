@@ -1,7 +1,2 @@
-- create some tests... (rework certain functions/methods to raise exceptions and/or return required assert values?)
-    + replace print_sth() methods with @property sth() to return string values, handle printing in the command function
-    - monkeypatch user inputs (low priority, class tests might be enough)
-    + raise errors when player inputs an invalid object name so that they don't lose their turn in combat
-- documentation:
-    + docstrings
-    - final README.md
+- create function tests with monkeypatched input
+- make sure the documentation is right
