@@ -3,6 +3,7 @@
 from copy import deepcopy
 import config_files.cfg as cfg
 from classes.fundamental_classes import MayRequireItems
+from classes.dungeon_content_classes import Interaction
 from classes.errors import MissingKeyItemError
 
 
@@ -36,11 +37,17 @@ def unlock_if_locked(obj: MayRequireItems) -> None:
         for item_name in obj.req_item_names:
             item = cfg.player.get_inv_item(item_name)
             if item.has_limited_uses:
-                print(f"({item.use()})")
-                if item.is_depleted:
-                    print(f"({item.depleted_msg})")
-                    cfg.player.remove_from_inv(item)
+                if item_name[0] == "_":
+                    item.use()
+                    if item.is_depleted:
+                        cfg.player.remove_from_inv(item)
                 else:
-                    print(f"(Remaining uses: {item.n_uses})")
-        obj.unlock()
+                    print(f"({item.use()})")
+                    if item.is_depleted:
+                        print(f"({item.depleted_msg})")
+                        cfg.player.remove_from_inv(item)
+                    else:
+                        print(f"(Remaining uses: {item.n_uses})")
+        if not isinstance(obj, Interaction):
+            obj.unlock()
     return

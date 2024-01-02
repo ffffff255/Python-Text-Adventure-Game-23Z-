@@ -5,8 +5,7 @@ Contains functions used when the player runs the game.py file.
 
 import os
 from json import load
-from classes.custom_decoder import CustomDecoder
-from configure_game import create_config_file
+from .decoder import GameStateDecoder
 
 TITLE_SCREEN_PATH = "config_files/title_screen.txt"
 GAME_CONFIG_PATH = "config_files/game_config.json"
@@ -70,12 +69,11 @@ def start_game(new_game: bool = True) -> None:
     rooms (dict[str, Room | ExitRoom]): dictionary of the game's rooms
     """
     if new_game:
-        create_config_file()
         file_path = GAME_CONFIG_PATH
     else:
         file_path = SAVE_FILE_PATH
     with open(file_path) as fh:
-        game_config = load(fh, cls=CustomDecoder)
+        game_config = load(fh, cls=GameStateDecoder)
         global player
         player = game_config["player"]
         global start_room_name

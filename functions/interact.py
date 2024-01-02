@@ -1,5 +1,6 @@
 """Functions used to execute the "interact" player command."""
 
+from copy import deepcopy
 import config_files.cfg as cfg
 from .item_req_functions import check_req_items, unlock_if_locked
 from classes.dungeon_content_classes import Interaction
@@ -31,6 +32,7 @@ def interact() -> None | Exception:
 
     Reduce the object's uses and grant the player the interaction reward,
     if the object is inside the current room and still has some uses left.
+    copy.deepcopy prevents multiple references to the same object instance.
     """
     try:
         interaction = get_interact_input()
@@ -40,6 +42,6 @@ def interact() -> None | Exception:
         return e
     unlock_if_locked(interaction)
     for item in interaction.reward:
-        cfg.player.add_to_inv(item)
+        cfg.player.add_to_inv(deepcopy(item))
     print(interaction.use())
     return

@@ -1,18 +1,18 @@
 """The game's JSON decoder."""
 
 from json import JSONDecoder
-from .item_classes import Item, Weapon, Armour, HealingItem
-from .dungeon_content_classes import (
+from classes.item_classes import Item, Weapon, Armour, HealingItem
+from classes.dungeon_content_classes import (
     Container,
     Interaction,
     Connection,
     Room,
     ExitRoom,
 )
-from .character_classes import Enemy, Player
+from classes.character_classes import Enemy, Player
 
 
-class CustomDecoder(JSONDecoder):
+class GameStateDecoder(JSONDecoder):
     """Decoder used to load game config/save JSON files."""
 
     def __init__(self, *args, **kwargs) -> None:
@@ -76,7 +76,7 @@ class CustomDecoder(JSONDecoder):
             case "Interaction":
                 return Interaction(
                     obj["_reward"],
-                    obj["_success_msg"],
+                    obj["_interact_msg"],
                     obj["_depleted_msg"],
                     obj["_req_item_names"],
                     obj["_no_req_item_msg"],

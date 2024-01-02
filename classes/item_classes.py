@@ -23,7 +23,7 @@ class Item(NamedObject, MayHaveLimitedUses):
         self._use_msg = use_msg
         return
 
-    def use(self) -> str:
+    def use(self) -> str | None:
         """Reduce remaining uses by 1 and return a use message.
 
         Default message overridden by the Weapon and Armour classes.

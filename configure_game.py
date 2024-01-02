@@ -1,6 +1,8 @@
 """File used to conveniently configure the game.
 
-Running it makes the config file easily readable.
+Running it creates the game config file,
+either with no indent or with 4 indent,
+depending on the user's file readability input.
 """
 
 from json import dump
@@ -59,7 +61,7 @@ Seems sturdy enough...""",
                     ),
                 )
             ],
-            success_msg="""
+            interact_msg="""
 You broke one of the bed's legs and took it.""",
             depleted_msg="""
 The bed has no more legs.""",
@@ -317,4 +319,4 @@ def create_config_file(json_indent=None) -> None:
 
 
 if __name__ == "__main__":
-    create_config_file(4)
+    create_config_file()

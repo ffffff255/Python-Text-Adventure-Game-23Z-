@@ -241,6 +241,8 @@ class Player:
         else:
             self._hp = min(self._hp + heal_val, self._max_hp)
         hp_diff = self._hp - prev_hp
+        if hp_diff < 0:
+            return f"You lost {abs(hp_diff)} HP!"
         return f"You regained {hp_diff} HP!"
 
     def use_weapon(self) -> str | None:

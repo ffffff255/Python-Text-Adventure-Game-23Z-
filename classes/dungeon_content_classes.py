@@ -70,7 +70,7 @@ class Interaction(MayRequireItems, MayHaveLimitedUses):
     def __init__(
         self,
         reward: list[Item],
-        success_msg: str,
+        interact_msg: str,
         depleted_msg: str,
         req_item_names: list[str] = None,
         no_req_item_msg: str | None = None,
@@ -78,8 +78,7 @@ class Interaction(MayRequireItems, MayHaveLimitedUses):
     ) -> None:
         self._type = "Interaction"
         self._reward = reward
-        self._success_msg = success_msg
-        self._depleted_msg = depleted_msg
+        self._interact_msg = interact_msg
         MayRequireItems.__init__(self, req_item_names, no_req_item_msg)
         MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
         return
@@ -92,7 +91,7 @@ class Interaction(MayRequireItems, MayHaveLimitedUses):
     def use(self) -> str:
         """Reduce remaining uses by 1 and return a use message."""
         self._n_uses -= 1
-        return self._success_msg
+        return self._interact_msg
 
 
 class Connection(MayRequireItems):
