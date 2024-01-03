@@ -19,7 +19,7 @@ def title_screen() -> str | None:
     """
     if not os.path.exists(TITLE_SCREEN_PATH):
         return None
-    with open(TITLE_SCREEN_PATH) as fh:
+    with open(TITLE_SCREEN_PATH, encoding="utf-8") as fh:
         output = fh.read()
     return output
 
@@ -72,7 +72,7 @@ def start_game(new_game: bool = True) -> None:
         file_path = GAME_CONFIG_PATH
     else:
         file_path = SAVE_FILE_PATH
-    with open(file_path) as fh:
+    with open(file_path, encoding="utf-8") as fh:
         game_config = load(fh, cls=GameStateDecoder)
         global player
         player = game_config["player"]

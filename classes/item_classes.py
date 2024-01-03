@@ -34,8 +34,11 @@ class Item(NamedObject, MayHaveLimitedUses):
         Default message overridden by the Weapon and Armour classes.
         """
         DEFAULT_USE_MSG = f"Used the {self._name}."
-        self._n_uses -= 1
+        if self.has_limited_uses:
+            self._n_uses -= 1
         if self._use_msg == "":
+            if self._use_term is None:
+                return None
             return DEFAULT_USE_MSG
         return self._use_msg
 
@@ -75,10 +78,16 @@ class Item(NamedObject, MayHaveLimitedUses):
         If the use term is None, it means this info is meant to be hidden.
         If the use term is an empty string, format: 'Remaining: [number]'
         """
+        if self.has_limited_uses is False:
+            return None
         if self._use_term is None:
             return None
         if self._use_term == "":
+            if self._n_uses == 1:
+                return "1 remaining."
             return f"Remaining: {self._n_uses}"
+        if self._n_uses == 1:
+            return f"1 remaining {self._use_term}."
         return f"Remaining {self.uses_str}: {self._n_uses}"
 
     @property
@@ -88,8 +97,13 @@ class Item(NamedObject, MayHaveLimitedUses):
         None value hides the message from the player.
         Default message overridden by the Weapon and Armour subclasses.
         """
-        DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
+        if self._use_term == "":
+            DEFAULT_DEPLETED_MSG = f"You lost the {self._name}."
+        else:
+            DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
         if self._depleted_msg == "":
+            if self._use_term is None:
+                return None
             return DEFAULT_DEPLETED_MSG
         return self._depleted_msg
 
@@ -118,8 +132,6 @@ class Item(NamedObject, MayHaveLimitedUses):
 
 class Weapon(Item):
     """Item that can be equipped to increase attack power."""
-
-    DEFAULT_DEPLETED_MSG = "Your weapon's broken."
 
     def __init__(
         self,
@@ -161,9 +173,13 @@ class Weapon(Item):
 
         None value hides the message from the player.
         """
-        DEFAULT_USE_MSG = f"Your {self._name} lost 1 durability."
+        if self._n_uses is None:
+            return None
+        DEFAULT_USE_MSG = f"Your {self._name} lost 1 {self._use_term}."
         self._n_uses -= 1
         if self._use_msg == "":
+            if self._use_term is None:
+                return None
             return DEFAULT_USE_MSG
         return self._use_msg
 
@@ -174,8 +190,13 @@ class Weapon(Item):
         None value hides the message from the player.
         """
         DEFAULT_DEPLETED_DURABILITY_MSG = "Your weapon's broken."
-        DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
+        if self._use_term == "":
+            DEFAULT_DEPLETED_MSG = f"You lost the {self._name}."
+        else:
+            DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
         if self._depleted_msg == "":
+            if self._use_term is None:
+                return None
             if self._use_term == "durability":
                 return DEFAULT_DEPLETED_DURABILITY_MSG
             return DEFAULT_DEPLETED_MSG
@@ -194,8 +215,6 @@ class Weapon(Item):
 
 class Armour(Item):
     """Item that can be equipped to increase defence."""
-
-    DEFAULT_DEPLETED_MSG = "Your armour's broken."
 
     def __init__(
         self,
@@ -237,9 +256,13 @@ class Armour(Item):
 
         None value hides the message from the player.
         """
-        DEFAULT_USE_MSG = f"Your {self._name} lost 1 durability."
+        if self._n_uses is None:
+            return None
         self._n_uses -= 1
+        DEFAULT_USE_MSG = f"Your {self._name} lost 1 {self._use_term}."
         if self._use_msg == "":
+            if self._use_term is None:
+                return None
             return DEFAULT_USE_MSG
         return self._use_msg
 
@@ -250,8 +273,13 @@ class Armour(Item):
         None value hides the message from the player.
         """
         DEFAULT_DEPLETED_DURABILITY_MSG = "Your armour's broken."
-        DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
+        if self._use_term == "":
+            DEFAULT_DEPLETED_MSG = f"You lost the {self._name}."
+        else:
+            DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
         if self._depleted_msg == "":
+            if self._use_term is None:
+                return None
             if self._use_term == "durability":
                 return DEFAULT_DEPLETED_DURABILITY_MSG
             return DEFAULT_DEPLETED_MSG

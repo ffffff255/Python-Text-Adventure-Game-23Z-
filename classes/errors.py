@@ -150,8 +150,8 @@ class InvalidInvItemError(Exception):
         return
 
 
-class ItemNotConsumableError(Exception):
-    """Raised when the player tries to use a non-consumable item."""
+class ItemNotHealingItemError(Exception):
+    """Raised when the player tries using an item that isn't a healing item."""
 
     DEFAULT_MSG = "\nYou cannot use that item!"
 

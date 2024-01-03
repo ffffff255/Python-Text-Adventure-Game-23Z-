@@ -4,7 +4,7 @@ from json import dump
 import config_files.cfg as cfg
 
 
-def save_game() -> None:
+def save_game() -> str:
     with open(cfg.SAVE_FILE_PATH, "w") as fh:
         game_state = {
             "player": cfg.player,
@@ -13,7 +13,9 @@ def save_game() -> None:
             "rooms": cfg.rooms,
         }
         dump(game_state, fh, default=vars)
-    return
+    message = "\nSuccessfully saved the game!"
+    print(message)
+    return message
 
 
 def exit_game() -> None:

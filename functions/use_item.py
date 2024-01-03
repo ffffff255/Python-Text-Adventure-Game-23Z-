@@ -5,7 +5,7 @@ from classes.item_classes import HealingItem
 from classes.errors import (
     EmptyInventoryError,
     InvalidInvItemError,
-    ItemNotConsumableError,
+    ItemNotHealingItemError,
     DepletedConsumableError,
 )
 
@@ -28,7 +28,7 @@ def get_use_item_input() -> HealingItem:
         raise InvalidInvItemError
     item = cfg.player.get_inv_item(item_name)
     if not isinstance(item, HealingItem):
-        raise ItemNotConsumableError
+        raise ItemNotHealingItemError
     if item.is_depleted:
         cfg.player.remove_from_inv(item)
         raise DepletedConsumableError
@@ -47,7 +47,7 @@ def use_item() -> str | Exception:
     except Exception as e:
         print(e)
         return e
-    str_list = []
+    str_list = [""]
     use_msg = item.use()
     if use_msg is not None:
         str_list.append(use_msg)

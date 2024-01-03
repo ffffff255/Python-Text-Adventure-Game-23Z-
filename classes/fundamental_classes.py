@@ -40,11 +40,14 @@ class MayHaveLimitedUses:
         Overridden by the Item class, its subclasses
         and the Interaction class.
         """
-        self._n_uses -= 1
+        if self.has_limited_uses:
+            self._n_uses -= 1
         return
 
     @property
     def is_depleted(self) -> bool:
+        if self._n_uses is None:
+            return False
         return self._n_uses < 1
 
     @property

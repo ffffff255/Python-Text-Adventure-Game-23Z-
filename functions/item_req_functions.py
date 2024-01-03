@@ -70,6 +70,4 @@ def unlock_if_locked(obj: MayRequireItems) -> str | None:
         final_message = "\n".join(message_list)
     else:
         final_message = None
-    if final_message is not None:
-        print(final_message)
     return final_message

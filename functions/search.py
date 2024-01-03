@@ -37,10 +37,14 @@ def search() -> str | Exception:
     except Exception as e:
         print(e)
         return e
-    unlock_if_locked(container)
-    message = container.search_msg
-    print(message)
+    str_list = []
+    unlock_msg = unlock_if_locked(container)
+    if unlock_msg is not None:
+        str_list.append(unlock_msg)
+    str_list.append(container.search_msg)
     for item in container.contents:
         cfg.player.add_to_inv(item)
     container.empty()
+    message = "\n".join(str_list)
+    print(message)
     return message
