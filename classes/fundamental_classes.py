@@ -55,7 +55,7 @@ class MayHaveLimitedUses:
         """String printed when the object loses its last use.
 
         None value hides the message from the player.
-        Default message overridden by the Weapon and Armour subclasses.
+        Default message overridden by subclasses.
         """
         DEFAULT_DEPLETED_MSG = "No more uses left."
         if self._depleted_msg == "":

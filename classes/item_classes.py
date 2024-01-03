@@ -30,7 +30,7 @@ class Item(NamedObject, MayHaveLimitedUses):
     def use(self) -> str | None:
         """Reduce remaining uses by 1 and return a use message.
 
-        None value hides the message from the player.
+        None return value hides the message from the player.
         Default message overridden by the Weapon and Armour classes.
         """
         DEFAULT_USE_MSG = f"Used the {self._name}."
@@ -75,8 +75,10 @@ class Item(NamedObject, MayHaveLimitedUses):
 
         Intended to be used after reducing the amount of uses.
         Format: 'Remaining [use term]: [number]'
+        if n_uses == 1: '1 remaining [use term].'
         If the use term is None, it means this info is meant to be hidden.
         If the use term is an empty string, format: 'Remaining: [number]'
+        Value for 1 rem. use and empty use term string: '1 remaining.'
         """
         if self.has_limited_uses is False:
             return None
