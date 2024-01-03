@@ -62,10 +62,10 @@ class Enemy(NamedObject):
             return f"\nThe {self._name} died!"
         if self._defence is None:
             return f"\nThe {self._name} is invulnerable!"
-        dmg_taken = dmg - self._defence
+        dmg_taken = max(0, dmg - self._defence)
         str_list = [f"\nThe {self._name} took {dmg_taken} damage!"]
         self._hp -= dmg_taken
-        if self._hp < 0:
+        if self.is_dead:
             str_list.append(f"The {self._name} died!")
         message = "\n".join(str_list)
         return message

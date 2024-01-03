@@ -121,7 +121,7 @@ Gra przewiduje poniższy zestaw komend (poza walką):
   - *save* - zapisanie stanu gry  
   - *exit* - wyjście z gry  
 
-W walce dostępne są poniższe komendy:  
+W walce dostępne są poniższe komendy (*attack* i *use* kończą turę gracza):  
   - *enemies* - wyświetlenie listy wrogów  
   - *attack* - zaatakowanie wybranego wroga  
   - *inventory, stats, use, equip, unequip, help, save, exit*  

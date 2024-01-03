@@ -32,10 +32,10 @@ class InvalidDirectionError(Exception):
         return
 
 
-class MissingKeyItemError(Exception):
+class MissingReqItemError(Exception):
     """Raised when the player doesn't have a required item.
 
-    May occur during interactions with objects that require key items.
+    May occur during interactions with objects that require items.
     """
 
     DEFAULT_MSG = "\nYou don't have the required item!"

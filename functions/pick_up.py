@@ -17,11 +17,12 @@ def get_pick_up_input() -> Item:
     return cfg.current_room.items[item_name]
 
 
-def pick_up() -> None | Exception:
+def pick_up() -> str | Exception:
     """Prompt input and pick up the chosen Item object.
 
     Add the object to the player's inventory, if it's in the current room.
-    Print the item's description, if it has one.
+    Print and return a message signaling the action
+    and the item's description, if it has one.
     Print and return an exception object if an exception occurs.
     """
     try:
@@ -31,7 +32,9 @@ def pick_up() -> None | Exception:
         return e
     cfg.player.add_to_inv(item)
     cfg.current_room.remove_item(item.name)
-    print(f"\nYou picked up the {item.name}!")
+    str_list = [f"\nYou picked up the {item.name}!"]
     if item.item_desc is not None:
-        print(item.item_desc)
-    return
+        str_list.append(item.item_desc)
+    message = "\n".join(str_list)
+    print(message)
+    return message

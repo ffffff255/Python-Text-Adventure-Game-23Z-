@@ -1,6 +1,13 @@
+"""Tests for command getters."""
+
 from pytest import raises
 import builtins
-from functions.command_getters import get_player_command, get_combat_command
+from functions.command_getters import (
+    get_player_command,
+    get_combat_command,
+    help,
+    combat_help,
+)
 from classes.errors import InvalidCommandError
 
 
@@ -47,4 +54,42 @@ def test_get_combat_command(monkeypatch) -> None:
     monkeypatch.setattr(builtins, "input", non_combat_only_input)
     with raises(InvalidCommandError):
         get_combat_command()
+    return
+
+
+def test_help() -> None:
+    expected_msg = """
+Command list:
+- look around
+- pick up
+- inspect
+- search
+- interact
+- inventory
+- equip
+- unequip
+- move
+- stats
+- use
+- help
+- save
+- exit"""
+    assert help() == expected_msg
+    return
+
+
+def test_combat_help() -> None:
+    expected_msg = """
+Combat command list:
+- enemies
+- attack
+- inventory
+- stats
+- use
+- equip
+- unequip
+- help
+- save
+- exit"""
+    assert combat_help() == expected_msg
     return

@@ -76,7 +76,7 @@ def show_inventory() -> str:
 
 def stats() -> str:
     """Print and return player HP, ATK, DEF and equipped items."""
-    str_list = [f"\nYour health: {cfg.player.hp}/{cfg.player.max_hp}HP"]
+    str_list = [f"\nYour health: {cfg.player.hp}/{cfg.player.max_hp} HP"]
     if cfg.player.has_weapon:
         str_list.append(f"Your weapon: {cfg.player.weapon}")
     else:

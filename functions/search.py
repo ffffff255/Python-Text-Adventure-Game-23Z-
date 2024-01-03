@@ -23,12 +23,13 @@ def get_search_input() -> Container:
     return container
 
 
-def search() -> None | Exception:
+def search() -> str | Exception:
     """Prompt input and search the chosen container object.
 
     Move the object's contents to the player's inventory,
     if the object is inside the current room and isn't empty.
     Print and return an exception object if an exception occurs.
+    Otherwise, print and return a message signaling the action.
     """
     try:
         container = get_search_input()
@@ -37,8 +38,9 @@ def search() -> None | Exception:
         print(e)
         return e
     unlock_if_locked(container)
-    print(container.search_msg)
+    message = container.search_msg
+    print(message)
     for item in container.contents:
         cfg.player.add_to_inv(item)
     container.empty()
-    return
+    return message

@@ -4,7 +4,7 @@ from copy import deepcopy
 import config_files.cfg as cfg
 from classes.fundamental_classes import MayRequireItems
 from classes.dungeon_content_classes import Interaction
-from classes.errors import MissingKeyItemError
+from classes.errors import MissingReqItemError
 
 
 def check_req_items(obj: MayRequireItems) -> None:
@@ -12,14 +12,14 @@ def check_req_items(obj: MayRequireItems) -> None:
 
     Create a copy of the player for the check so that the player
     doesn't lose their limited use items after a failed check.
-    Raise MissingKeyItemError if the object is locked
+    Raise MissingReqItemError if the object is locked
     and the player doesn't have the required items.
     """
     req_item_names = obj.req_item_names
     player_copy = deepcopy(cfg.player)
     for item_name in req_item_names:
         if item_name not in player_copy.inv_item_names:
-            raise MissingKeyItemError(obj.no_req_item_msg)
+            raise MissingReqItemError(obj.no_req_item_msg)
         item = player_copy.get_inv_item(item_name)
         if item.has_limited_uses:
             item.use()
@@ -28,11 +28,14 @@ def check_req_items(obj: MayRequireItems) -> None:
     return
 
 
-def unlock_if_locked(obj: MayRequireItems) -> None:
+def unlock_if_locked(obj: MayRequireItems) -> str | None:
     """Unlock a MayRequireItems object if it's locked.
 
-    Use consumable required items and print messages signaling their usage.
+    Use consumable required items,
+    return and print messages signaling their usage.
+    Return None if no visible items were used.
     """
+    message_list = []
     if obj.is_locked:
         for item_name in obj.req_item_names:
             item = cfg.player.get_inv_item(item_name)
@@ -42,12 +45,20 @@ def unlock_if_locked(obj: MayRequireItems) -> None:
                     if item.is_depleted:
                         cfg.player.remove_from_inv(item)
                 else:
-                    print(f"({item.use()})")
+                    str_list = [f"({item.use()})"]
                     if item.is_depleted:
-                        print(f"({item.depleted_msg})")
+                        str_list.append(f"({item.depleted_msg})")
                         cfg.player.remove_from_inv(item)
                     else:
-                        print(f"(Remaining uses: {item.n_uses})")
+                        str_list.append(f"(Remaining uses: {item.n_uses})")
+                    message = "\n".join(str_list)
+                    message_list.append(message)
         if not isinstance(obj, Interaction):
             obj.unlock()
-    return
+    if message_list:
+        final_message = "\n".join(message_list)
+    else:
+        final_message = None
+    if final_message is not None:
+        print(final_message)
+    return final_message

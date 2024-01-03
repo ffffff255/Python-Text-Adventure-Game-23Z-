@@ -30,10 +30,11 @@ def get_equip_input() -> tuple[Item, int]:
     return item, item_index
 
 
-def equip() -> None | Exception:
+def equip() -> str | Exception:
     """Prompt input and equip the chosen item, if it's in the inventory.
 
     Print and return an exception object if an exception occurs.
+    Print and return a message signaling successful equipping.
     """
     try:
         item, item_index = get_equip_input()
@@ -43,11 +44,12 @@ def equip() -> None | Exception:
     match item:
         case Weapon():
             cfg.player.weapon_index = item_index
-            print(f"\nYou equipped the {item.name} as a weapon!")
+            message = f"\nYou equipped the {item.name} as a weapon!"
         case Armour():
             cfg.player.armour_index = item_index
-            print(f"\nYou equipped the {item.name} as armour!")
-    return
+            message = f"\nYou equipped the {item.name} as armour!"
+    print(message)
+    return message
 
 
 def check_equipped_items() -> tuple[bool, bool]:
@@ -75,16 +77,18 @@ def get_unequip_input() -> str:
     return item_type
 
 
-def unequip_weapon() -> None:
+def unequip_weapon() -> str:
     cfg.player.weapon_index = None
-    print("\nYou unequipped your weapon!")
-    return
+    message = "\nYou unequipped your weapon!"
+    print(message)
+    return message
 
 
-def unequip_armour() -> None:
+def unequip_armour() -> str:
     cfg.player.armour_index = None
-    print("\nYou unequipped your armour!")
-    return
+    message = "\nYou unequipped your armour!"
+    print(message)
+    return message
 
 
 def unequip() -> None | Exception:

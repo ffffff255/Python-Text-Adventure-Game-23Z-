@@ -1,2 +1,4 @@
 - create function tests with monkeypatched input
 - make sure the documentation is right
+- put messages signaling unlocking connections into connection objects
+    - this prevents a room with multiple possible entry points to always display an identical way inside

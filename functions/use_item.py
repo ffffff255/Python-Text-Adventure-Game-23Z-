@@ -35,7 +35,7 @@ def get_use_item_input() -> HealingItem:
     return item
 
 
-def use_item() -> None | Exception:
+def use_item() -> str | Exception:
     """Prompt input and use the chosen item to heal the player.
 
     Reduce the item's uses and heal the player
@@ -47,12 +47,18 @@ def use_item() -> None | Exception:
     except Exception as e:
         print(e)
         return e
-    print()
-    print(item.use())
-    print(cfg.player.heal(item.heal_val))
+    use_msg = item.use()
+    heal_msg = cfg.player.heal(item.heal_val)
+    str_list = [
+        f"""
+{use_msg}
+{heal_msg}"""
+    ]
     if item.is_depleted:
-        print(item.depleted_msg)
+        str_list.append(item.depleted_msg)
         cfg.player.remove_from_inv(item)
     else:
-        print(f"Remaining uses: {item.n_uses}")
-    return
+        str_list.append(f"Remaining uses: {item.n_uses}")
+    message = "\n".join(str_list)
+    print(message)
+    return message

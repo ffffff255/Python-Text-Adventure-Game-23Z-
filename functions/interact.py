@@ -27,11 +27,12 @@ def get_interact_input() -> Interaction:
     return interaction
 
 
-def interact() -> None | Exception:
+def interact() -> str | Exception:
     """Prompt input and interact with the chosen interaction object.
 
     Reduce the object's uses and grant the player the interaction reward,
     if the object is inside the current room and still has some uses left.
+    Print and return a message signaling the interaction.
     copy.deepcopy prevents multiple references to the same object instance.
     """
     try:
@@ -43,5 +44,6 @@ def interact() -> None | Exception:
     unlock_if_locked(interaction)
     for item in interaction.reward:
         cfg.player.add_to_inv(deepcopy(item))
-    print(interaction.use())
-    return
+    message = interaction.use()
+    print(message)
+    return message

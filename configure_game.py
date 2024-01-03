@@ -1,9 +1,21 @@
 """File used to conveniently configure the game.
 
-Running it creates the game config file,
-either with no indent or with 4 indent,
-depending on the user's file readability input.
-"""
+To make your own game, it's recommended to create here
+variables for the game's content (e.g. rooms)
+and modify the game_config dictionary so that it includes
+your variables.
+In the game_config dictionary:
+- the "player" key's value is the player's state upon starting the game
+- the "start room name" key's value is the name of the first room
+- the "combat round" key's value is the saved combat round number
+    - (if the starting room doesn't have enemies, this won't change anything)
+- the "rooms" key's value is a dictionary containing the game's rooms
+    - to ensure that all rooms have appropriate keys, create room variables
+      in this file and write the key/value pairs with the following format:
+      {room.name: room,}
+      Make sure that the "start room name" key's value is also a .name
+      of one of the rooms.
+ """
 
 from json import dump
 from classes.character_classes import Enemy, Player

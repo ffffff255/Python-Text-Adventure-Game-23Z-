@@ -2,7 +2,7 @@
 
 import config_files.cfg as cfg
 from .item_req_functions import check_req_items, unlock_if_locked
-from .combat_functions import combat
+from . import combat_functions as c_fun
 from classes.dungeon_content_classes import Connection, ExitRoom
 from classes.errors import InvalidDirectionError
 
@@ -35,7 +35,7 @@ def move_to_room(room_name: str) -> str:
     message = cfg.current_room.entry_msg
     print(message)
     if cfg.current_room.enemies:
-        combat()
+        c_fun.combat()
     return message
 
 
