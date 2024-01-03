@@ -16,9 +16,11 @@ def combat() -> str:
     and prompt for player command input until either side is defeated.
     Return combat log as a string.
     """
+    combat_log = []
     combat_entry_msg = cfg.current_room.combat_msg
-    print(combat_entry_msg)
-    combat_log = [combat_entry_msg]
+    if combat_entry_msg is not None:
+        print(combat_entry_msg)
+        combat_log.append(combat_entry_msg)
 
     cfg.combat_round = cfg.combat_round if cfg.combat_round else 1
 

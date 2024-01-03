@@ -39,12 +39,13 @@ def move_to_room(room_name: str) -> str:
     return message
 
 
-def move() -> None | Exception:
+def move() -> str | Exception:
     """Prompt input and move the player to another room.
 
     Set the current room to the chosen connection's next room,
     if the player has the required item or the connection is unlocked.
     Print and return an exception object if an exception occurs.
+    Otherwise, return message summarising what occured during the movement.
     """
     try:
         connection = get_move_input()
@@ -52,7 +53,11 @@ def move() -> None | Exception:
     except Exception as e:
         print(e)
         return e
-    unlock_if_locked(connection)
+    str_list = []
+    unlock_msg = unlock_if_locked(connection)
+    if unlock_msg is not None:
+        str_list.append(unlock_msg)
     cfg.current_room.mark_as_explored()
-    move_to_room(connection.next_room_name)
-    return
+    str_list.append(move_to_room(connection.next_room_name))
+    message = "\n".join(str_list)
+    return message

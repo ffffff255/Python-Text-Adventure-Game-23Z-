@@ -49,10 +49,17 @@ def test_interact(monkeypatch) -> None:
     def input_coin_machine(*args) -> str:
         return "coin machine"
 
-    cfg.player = Player(inv=[Item("coin", n_uses=1), Item("coin", n_uses=1)])
-    interact_msg = (
-        "You inserted a coin into the machine and received a shotgun!"
+    cfg.player = Player(
+        inv=[
+            Item(
+                "coin", n_uses=1, use_msg="Inserted a coin.", depleted_msg=None
+            ),
+            Item(
+                "coin", n_uses=1, use_msg="Inserted a coin.", depleted_msg=None
+            ),
+        ]
     )
+    interact_msg = "The machine's claw drops, and... you won a shotgun!"
     coin_machine = Interaction(
         [Weapon("double-barreled shotgun", 42, n_uses=2)],
         interact_msg,
@@ -76,7 +83,8 @@ def test_interact(monkeypatch) -> None:
     assert coin_machine.n_uses == 3
 
     monkeypatch.setattr(builtins, "input", input_coin_machine)
-    assert interact() == interact_msg
+    assert interact() == f"""(Inserted a coin.)
+{interact_msg}"""
     assert len(cfg.player.inv) == 2
     assert cfg.player.inv[0].name == "coin"
     assert cfg.player.inv[0].n_uses == 1
@@ -84,7 +92,8 @@ def test_interact(monkeypatch) -> None:
     assert len(coin_machine.req_item_names) == 1
     assert coin_machine.n_uses == 2
 
-    assert interact() == interact_msg
+    assert interact() == f"""(Inserted a coin.)
+{interact_msg}"""
     assert len(cfg.player.inv) == 2
     assert cfg.player.inv[0].name == "double-barreled shotgun"
     assert cfg.player.inv[1].name == "double-barreled shotgun"

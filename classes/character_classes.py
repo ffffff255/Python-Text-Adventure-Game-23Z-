@@ -227,7 +227,7 @@ class Player:
                 self._armour_index = self.inv_item_names.index(armour_name)
         return
 
-    def heal(self, heal_val: int | None) -> None:
+    def heal(self, heal_val: int | None) -> str:
         """Heal the player by a given value.
 
         None value fully heals the player.
@@ -251,16 +251,22 @@ class Player:
         Return messages indicating the lost use
         and potentially weapon depletion.
         Return None if the player doesn't have
-        a limited use weapon equipped.
+        a limited use weapon equipped,
+        or if the usage messages are hidden.
         """
         if self.has_weapon and self.weapon.has_limited_uses:
-            str_list = [self.weapon.use()]
+            str_list = []
+            use_msg = self.weapon.use()
+            if use_msg is not None:
+                str_list.append(use_msg)
             if self.weapon.is_depleted:
-                str_list.append(self.weapon.depleted_msg)
+                if self.weapon.depleted_msg is not None:
+                    str_list.append(self.weapon.depleted_msg)
                 weapon = self.weapon
                 self._weapon_index = None
                 self.remove_from_inv(weapon)
-            return "\n".join(str_list)
+            if str_list:
+                return "\n".join(str_list)
         return None
 
     def use_armour(self) -> str | None:
@@ -269,16 +275,22 @@ class Player:
         Return messages indicating the lost use
         and potentially armour depletion.
         Return None if the player doesn't have
-        a limited use armour equipped.
+        a limited use armour equipped,
+        or if the usage messages are hidden.
         """
         if self.has_armour and self.armour.has_limited_uses:
-            str_list = [self.armour.use()]
+            str_list = []
+            use_msg = self.armour.use()
+            if use_msg is not None:
+                str_list.append(use_msg)
             if self.armour.is_depleted:
-                str_list.append(self.armour.depleted_msg)
+                if self.armour.depleted_msg is not None:
+                    str_list.append(self.armour.depleted_msg)
                 armour = self.armour
                 self._armour_index = None
                 self.remove_from_inv(armour)
-            return "\n".join(str_list)
+            if str_list:
+                return "\n".join(str_list)
         return None
 
     def take_dmg(self, dmg: int | None) -> str:

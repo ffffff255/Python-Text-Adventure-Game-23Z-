@@ -175,27 +175,27 @@ def test_unequip(monkeypatch) -> None:
 
     cfg.player.add_to_inv(Weapon("machete", 7))
     cfg.player.weapon_index = 0
-    assert unequip() is None
+    assert unequip() == "\nYou unequipped your weapon!"
     assert cfg.player.has_weapon is False
     assert cfg.player.weapon_index is None
 
     cfg.player.add_to_inv(Armour("leather armour", 2))
     cfg.player.armour_index = 1
-    assert unequip() is None
+    assert unequip() == "\nYou unequipped your armour!"
     assert cfg.player.has_armour is False
     assert cfg.player.armour_index is None
 
     cfg.player.weapon_index = 0
     cfg.player.armour_index = 1
     monkeypatch.setattr(builtins, "input", input_weapon)
-    assert unequip() is None
+    assert unequip() == "\nYou unequipped your weapon!"
     assert cfg.player.has_weapon is False
     assert cfg.player.weapon_index is None
 
     cfg.player.weapon_index = 0
     cfg.player.armour_index = 1
     monkeypatch.setattr(builtins, "input", input_armour)
-    assert unequip() is None
+    assert unequip() == "\nYou unequipped your armour!"
     assert cfg.player.has_armour is False
     assert cfg.player.armour_index is None
 

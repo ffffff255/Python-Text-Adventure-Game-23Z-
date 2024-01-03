@@ -47,18 +47,19 @@ def use_item() -> str | Exception:
     except Exception as e:
         print(e)
         return e
+    str_list = []
     use_msg = item.use()
+    if use_msg is not None:
+        str_list.append(use_msg)
     heal_msg = cfg.player.heal(item.heal_val)
-    str_list = [
-        f"""
-{use_msg}
-{heal_msg}"""
-    ]
+    str_list.append(heal_msg)
     if item.is_depleted:
-        str_list.append(item.depleted_msg)
+        if item.depleted_msg is not None:
+            str_list.append(item.depleted_msg)
         cfg.player.remove_from_inv(item)
     else:
-        str_list.append(f"Remaining uses: {item.n_uses}")
+        if item.remaining_uses_str is not None:
+            str_list.append(item.remaining_uses_str)
     message = "\n".join(str_list)
     print(message)
     return message

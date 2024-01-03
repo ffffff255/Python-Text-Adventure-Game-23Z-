@@ -19,7 +19,10 @@ def check_req_items(obj: MayRequireItems) -> None:
     player_copy = deepcopy(cfg.player)
     for item_name in req_item_names:
         if item_name not in player_copy.inv_item_names:
-            raise MissingReqItemError(obj.no_req_item_msg)
+            if obj.no_req_item_msg:
+                raise MissingReqItemError(obj.no_req_item_msg)
+            else:
+                raise MissingReqItemError
         item = player_copy.get_inv_item(item_name)
         if item.has_limited_uses:
             item.use()
@@ -33,7 +36,7 @@ def unlock_if_locked(obj: MayRequireItems) -> str | None:
 
     Use consumable required items,
     return and print messages signaling their usage.
-    Return None if no visible items were used.
+    Return None if no items were visibly used.
     """
     message_list = []
     if obj.is_locked:
@@ -45,15 +48,21 @@ def unlock_if_locked(obj: MayRequireItems) -> str | None:
                     if item.is_depleted:
                         cfg.player.remove_from_inv(item)
                 else:
-                    str_list = [f"({item.use()})"]
+                    str_list = []
+                    item_use_msg = item.use()
+                    if item_use_msg is not None:
+                        str_list.append(f"({item_use_msg})")
                     if item.is_depleted:
-                        str_list.append(f"({item.depleted_msg})")
+                        if item.depleted_msg is not None:
+                            str_list.append(f"({item.depleted_msg})")
                         cfg.player.remove_from_inv(item)
                     else:
-                        str_list.append(f"(Remaining uses: {item.n_uses})")
-                    message = "\n".join(str_list)
-                    message_list.append(message)
-        if isinstance(obj, Connection) and obj.unlock_msg is not None:
+                        if item.remaining_uses_str is not None:
+                            str_list.append(f"({item.remaining_uses_str})")
+                    if str_list:
+                        message = "\n".join(str_list)
+                        message_list.append(message)
+        if isinstance(obj, Connection) and obj.unlock_msg:
             message_list.append(obj.unlock_msg)
         if not isinstance(obj, Interaction):
             obj.unlock()

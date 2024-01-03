@@ -12,8 +12,10 @@ class Item(NamedObject, MayHaveLimitedUses):
         item_desc: str | None = None,
         placement_desc: str | None = None,
         n_uses: int | None = None,
-        use_msg: str | None = None,
-        depleted_msg: str | None = None,
+        use_term: str | None = "use",
+        use_term_is_countable: bool = True,
+        use_msg: str | None = "",
+        depleted_msg: str | None = "",
     ) -> None:
         self._type = "Item"
         NamedObject.__init__(self, name)
@@ -21,28 +23,81 @@ class Item(NamedObject, MayHaveLimitedUses):
         self._placement_desc = placement_desc
         MayHaveLimitedUses.__init__(self, n_uses, depleted_msg)
         self._use_msg = use_msg
+        self._use_term = use_term
+        self._use_term_is_countable = use_term_is_countable
         return
 
-    def use(self) -> str:
+    def use(self) -> str | None:
         """Reduce remaining uses by 1 and return a use message.
 
+        None value hides the message from the player.
         Default message overridden by the Weapon and Armour classes.
         """
         DEFAULT_USE_MSG = f"Used the {self._name}."
         self._n_uses -= 1
-        if self._use_msg is None:
+        if self._use_msg == "":
             return DEFAULT_USE_MSG
         return self._use_msg
 
     @property
-    def n_uses_str(self) -> str:
-        return f"{self._n_uses} use{'' if self._n_uses == 1 else 's'}"
+    def uses_str(self) -> str:
+        """Describes the term used to display item uses.
+
+        Alternative terms could be charges/durability/ammo, etc.
+        """
+        if self._n_uses != 1 and self._use_term_is_countable:
+            countable_s = "s"
+        else:
+            countable_s = ""
+        return f"{self._use_term}{countable_s}"
+
+    @property
+    def n_uses_str(self) -> str | None:
+        """String displaying the amount of remaining uses.
+
+        Intended to be used inside Item strings.
+        Format: '[number] [use term]'
+        If the use term is None, it means this info is meant to be hidden.
+        If the use term is an empty string, only the number is returned.
+        """
+        if self._use_term is None:
+            return None
+        if self._use_term == "":
+            return f"{self._n_uses}"
+        return f"{self._n_uses} {self.uses_str}"
+
+    @property
+    def remaining_uses_str(self) -> str | None:
+        """String displaying the amount of remaining uses.
+
+        Intended to be used after reducing the amount of uses.
+        Format: 'Remaining [use term]: [number]'
+        If the use term is None, it means this info is meant to be hidden.
+        If the use term is an empty string, format: 'Remaining: [number]'
+        """
+        if self._use_term is None:
+            return None
+        if self._use_term == "":
+            return f"Remaining: {self._n_uses}"
+        return f"Remaining {self.uses_str}: {self._n_uses}"
+
+    @property
+    def depleted_msg(self) -> str | None:
+        """String printed when the item loses its last use.
+
+        None value hides the message from the player.
+        Default message overridden by the Weapon and Armour subclasses.
+        """
+        DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
+        if self._depleted_msg == "":
+            return DEFAULT_DEPLETED_MSG
+        return self._depleted_msg
 
     @property
     def item_desc(self) -> str | None:
         """Item description, providing non-mechanical information.
 
-        Displayed on pick up and after inspection.
+        Displayed on pick up and after inspection, if it exists.
         """
         return self._item_desc
 
@@ -56,7 +111,7 @@ class Item(NamedObject, MayHaveLimitedUses):
 
     def __str__(self) -> str:
         str_list = [f"{self._name}"]
-        if self.has_limited_uses:
+        if self.has_limited_uses and self.n_uses_str is not None:
             str_list.append(f"({self.n_uses_str})")
         return " ".join(str_list)
 
@@ -73,13 +128,22 @@ class Weapon(Item):
         item_desc: str | None = None,
         placement_desc: str | None = None,
         n_uses: int | None = None,
-        use_msg: str | None = None,
-        depleted_msg: str | None = None,
+        use_term: str | None = "durability",
+        use_term_is_countable: bool = False,
+        use_msg: str | None = "",
+        depleted_msg: str | None = "",
     ) -> None:
         self._type = "Weapon"
         self._atk = atk
         super().__init__(
-            name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
+            name,
+            item_desc,
+            placement_desc,
+            n_uses,
+            use_term,
+            use_term_is_countable,
+            use_msg,
+            depleted_msg,
         )
         self._type = "Weapon"
         return
@@ -92,24 +156,37 @@ class Weapon(Item):
         """
         return self._atk
 
-    def use(self) -> str:
-        """Reduce remaining uses by 1 and return a use message."""
+    def use(self) -> str | None:
+        """Reduce remaining uses by 1 and return a use message.
+
+        None value hides the message from the player.
+        """
         DEFAULT_USE_MSG = f"Your {self._name} lost 1 durability."
         self._n_uses -= 1
-        if self._use_msg is None:
+        if self._use_msg == "":
             return DEFAULT_USE_MSG
         return self._use_msg
 
     @property
-    def n_uses_str(self) -> str:
-        return f"{self._n_uses} durability"
+    def depleted_msg(self) -> str | None:
+        """String printed when the item loses its last use.
+
+        None value hides the message from the player.
+        """
+        DEFAULT_DEPLETED_DURABILITY_MSG = "Your weapon's broken."
+        DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
+        if self._depleted_msg == "":
+            if self._use_term == "durability":
+                return DEFAULT_DEPLETED_DURABILITY_MSG
+            return DEFAULT_DEPLETED_MSG
+        return self._depleted_msg
 
     def __str__(self) -> str:
         if self._atk is None:
             str_list = [f"{self._name} (Weapon: Instakill"]
         else:
             str_list = [f"{self._name} (Weapon: {self._atk} ATK"]
-        if self.has_limited_uses:
+        if self.has_limited_uses and self.n_uses_str is not None:
             str_list.append(f", {self.n_uses_str}")
         str_list.append(")")
         return "".join(str_list)
@@ -127,13 +204,22 @@ class Armour(Item):
         item_desc: str | None = None,
         placement_desc: str | None = None,
         n_uses: int | None = None,
-        use_msg: str | None = None,
-        depleted_msg: str | None = None,
+        use_term: str | None = "durability",
+        use_term_is_countable: bool = False,
+        use_msg: str | None = "",
+        depleted_msg: str | None = "",
     ) -> None:
         self._type = "Armour"
         self._defence = defence
         super().__init__(
-            name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
+            name,
+            item_desc,
+            placement_desc,
+            n_uses,
+            use_term,
+            use_term_is_countable,
+            use_msg,
+            depleted_msg,
         )
         self._type = "Armour"
         return
@@ -146,24 +232,37 @@ class Armour(Item):
         """
         return self._defence
 
-    def use(self) -> str:
-        """Reduce remaining uses by 1 and return a use message."""
+    def use(self) -> str | None:
+        """Reduce remaining uses by 1 and return a use message.
+
+        None value hides the message from the player.
+        """
         DEFAULT_USE_MSG = f"Your {self._name} lost 1 durability."
         self._n_uses -= 1
-        if self._use_msg is None:
+        if self._use_msg == "":
             return DEFAULT_USE_MSG
         return self._use_msg
 
     @property
-    def n_uses_str(self) -> str:
-        return f"{self._n_uses} durability"
+    def depleted_msg(self) -> str | None:
+        """String printed when the item loses its last use.
+
+        None value hides the message from the player.
+        """
+        DEFAULT_DEPLETED_DURABILITY_MSG = "Your armour's broken."
+        DEFAULT_DEPLETED_MSG = f"No more {self.uses_str} left."
+        if self._depleted_msg == "":
+            if self._use_term == "durability":
+                return DEFAULT_DEPLETED_DURABILITY_MSG
+            return DEFAULT_DEPLETED_MSG
+        return self._depleted_msg
 
     def __str__(self) -> str:
         if self._defence is None:
             str_list = [f"{self._name} (Armour: Invulnerability"]
         else:
             str_list = [f"{self._name} (Armour: {self._defence} DEF"]
-        if self.has_limited_uses:
+        if self.has_limited_uses and self.n_uses_str is not None:
             str_list.append(f", {self.n_uses_str}")
         str_list.append(")")
         return "".join(str_list)
@@ -180,15 +279,24 @@ class HealingItem(Item):
         name: str,
         heal_val: int | None,
         n_uses: int | None = 1,
-        use_msg: str | None = None,
-        depleted_msg: str | None = None,
+        use_term: str | None = "use",
+        use_term_is_countable: bool = True,
+        use_msg: str | None = "",
+        depleted_msg: str | None = "",
         item_desc: str | None = None,
         placement_desc: str | None = None,
     ) -> None:
         self._type = "HealingItem"
         self._heal_val = heal_val
         super().__init__(
-            name, item_desc, placement_desc, n_uses, use_msg, depleted_msg
+            name,
+            item_desc,
+            placement_desc,
+            n_uses,
+            use_term,
+            use_term_is_countable,
+            use_msg,
+            depleted_msg,
         )
         self._type = "HealingItem"
         return
@@ -203,7 +311,7 @@ class HealingItem(Item):
             str_list = [f"{self._name} (Healing Item: Full Heal"]
         else:
             str_list = [f"{self._name} (Healing Item: +{self._heal_val} HP"]
-        if self.has_limited_uses:
+        if self.has_limited_uses and self.n_uses_str is not None:
             str_list.append(f", {self.n_uses_str}")
         str_list.append(")")
         return "".join(str_list)

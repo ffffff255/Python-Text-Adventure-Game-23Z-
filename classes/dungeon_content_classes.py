@@ -19,9 +19,9 @@ class Container(NamedObject, MayRequireItems):
         self,
         name: str,
         contents: list[Item],
-        search_msg: str | None = None,
+        search_msg: str = "",
         req_item_names: list[str] = None,
-        no_req_item_msg: str | None = None,
+        no_req_item_msg: str = "",
     ) -> None:
         self._type = "Container"
         NamedObject.__init__(self, name)
@@ -41,7 +41,7 @@ class Container(NamedObject, MayRequireItems):
 
         Doesn't show hidden items (items with names that start with _)
         """
-        if self._search_msg is None:
+        if self._search_msg == "":
             output_list = [
                 f"\nIn the {self._name} you find:",
             ]
@@ -73,7 +73,7 @@ class Interaction(MayRequireItems, MayHaveLimitedUses):
         interact_msg: str,
         depleted_msg: str,
         req_item_names: list[str] = None,
-        no_req_item_msg: str | None = None,
+        no_req_item_msg: str = "",
         n_uses: int | None = 1,
     ) -> None:
         self._type = "Interaction"
@@ -105,8 +105,8 @@ class Connection(MayRequireItems):
         self,
         next_room_name: str,
         req_item_names: list[str] = None,
-        no_req_item_msg: str | None = None,
-        unlock_msg: str | None = None,
+        no_req_item_msg: str = "",
+        unlock_msg: str = "",
     ) -> None:
         self._type = "Connection"
         self._next_room_name = next_room_name
@@ -139,7 +139,7 @@ class Room(NamedObject):
         interactions: dict[str, Interaction] = None,
         items: dict[str, Item] = None,
         enemies: dict[str, Enemy] = None,
-        combat_msg: str | None = None,
+        combat_msg: str | None = "",
         explored: bool = False,
     ) -> None:
         self._type = "Room"
@@ -169,10 +169,13 @@ class Room(NamedObject):
             return self._introduction
 
     @property
-    def combat_msg(self) -> str:
-        """String printed when the player enters combat in the room."""
+    def combat_msg(self) -> str | None:
+        """String printed when the player enters combat in the room.
+
+        None value hides the message from the player.
+        """
         DEFAULT_MSG = "\nYou entered combat!"
-        if self._combat_msg is None:
+        if self._combat_msg == "":
             return DEFAULT_MSG
         return self._combat_msg
 
@@ -194,20 +197,20 @@ class Room(NamedObject):
         return
 
     @property
-    def item_descriptions(self) -> str:
-        """Description of loose items and their placement in the room."""
+    def item_placement_descriptions(self) -> str:
+        """Description of loose items' placement in the room."""
         if self._items:
             desc_intro = "There are some items in the room:\n"
-            item_descs = [item.placement_desc for item in self.item_list]
-            item_descs[0] = item_descs[0].capitalize()
-            return desc_intro + ",\n".join(item_descs) + "."
+            place_descs = [item.placement_desc for item in self.item_list]
+            place_descs[0] = place_descs[0].capitalize()
+            return desc_intro + ",\n".join(place_descs) + "."
         else:
             return "There are no items in the room."
 
     @property
     def total_decription(self) -> str:
         """Description of both the room and the loose items within it."""
-        return "\n".join((self._description, self.item_descriptions))
+        return "\n".join((self._description, self.item_placement_descriptions))
 
     @property
     def enemies(self) -> dict[str, Enemy]:

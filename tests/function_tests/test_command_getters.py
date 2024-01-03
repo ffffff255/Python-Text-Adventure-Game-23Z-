@@ -1,7 +1,7 @@
 """Tests for command getters."""
 
-from pytest import raises
 import builtins
+from pytest import raises
 from functions.command_getters import (
     get_player_command,
     get_combat_command,

@@ -4,7 +4,6 @@ from classes.fundamental_classes import (
     MayHaveLimitedUses,
     MayRequireItems,
 )
-from classes.item_classes import Item
 
 
 def test_use_object() -> None:
@@ -19,9 +18,10 @@ def test_use_object() -> None:
 
 
 def test_unlock_object() -> None:
-    obj = MayRequireItems([Item("a"), Item("b")])
+    obj = MayRequireItems(["a", "b"])
     assert obj.is_locked is True
 
     obj.unlock()
+    assert obj.req_item_names == []
     assert obj.is_locked is False
     return

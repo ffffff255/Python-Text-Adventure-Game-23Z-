@@ -41,9 +41,13 @@ def interact() -> str | Exception:
     except Exception as e:
         print(e)
         return e
-    unlock_if_locked(interaction)
+    str_list = []
+    used_items_msg = unlock_if_locked(interaction)
+    if used_items_msg is not None:
+        str_list.append(used_items_msg)
     for item in interaction.reward:
         cfg.player.add_to_inv(deepcopy(item))
-    message = interaction.use()
+    str_list.append(interaction.use())
+    message = "\n".join(str_list)
     print(message)
     return message

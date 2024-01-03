@@ -91,28 +91,30 @@ def unequip_armour() -> str:
     return message
 
 
-def unequip() -> None | Exception:
+def unequip() -> str | Exception:
     """Prompt input and unequip chosen item.
 
     If the player only has one item type equipped
     (only weapon or only armour), unequip that.
     Print and return an exception object if an exception occurs.
+    Otherwise, return the message printed for the player
+    by the unequip_weapon or unequip_armour function.
     """
     try:
         equipment_status = check_equipped_items()
         match equipment_status:
             case (True, False):
-                unequip_weapon()
+                message = unequip_weapon()
             case (False, True):
-                unequip_armour()
+                message = unequip_armour()
             case (True, True):
                 item_type = get_unequip_input()
                 match item_type:
                     case "weapon":
-                        unequip_weapon()
+                        message = unequip_weapon()
                     case "armour":
-                        unequip_armour()
+                        message = unequip_armour()
     except Exception as e:
         print(e)
         return e
-    return
+    return message

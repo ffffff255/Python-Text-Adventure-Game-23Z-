@@ -54,7 +54,7 @@ You manage to get out of the cell."""
     {
         "bed": Container(
             "bed",
-            [Item("cell door key", n_uses=1)],
+            [Item("cell door key", n_uses=1, use_term=None)],
             search_msg="""
 You found a key under the bed.
 Perhaps you can escape with it?""",
@@ -96,6 +96,7 @@ They are comically large. Might even provide some minimal protection...""",
         "apple": HealingItem(
             "apple",
             10,
+            use_term=None,
             use_msg="""You ate the apple. It's surprisingly tasty.""",
             depleted_msg="""The apple is now in your stomach.""",
             item_desc="""
@@ -146,7 +147,7 @@ The goblin's corpse is rotting on the ground.""",
     containers={
         "goblin": Container(
             "goblin",
-            [Item("silver key", n_uses=1)],
+            [Item("silver key", n_uses=1, use_term=None)],
             search_msg="""
 The goblin had a shiny, silver key. Note the past tense used here.
 Oddly enough, you don't see anything that could be opened by it
@@ -206,6 +207,7 @@ The door doesn't budge. It doesn't seem to have a lock either...""",
 Beautiful and shiny. Almost makes you forget what
 you had to go through to get it. Almost.""",
                     n_uses=1,
+                    use_term=None,
                     use_msg="You insert the gem into the slot.",
                     depleted_msg="It's now magically sealed to the wall.",
                 ),
@@ -214,6 +216,7 @@ you had to go through to get it. Almost.""",
                     item_desc="""
 It's just a small piece of chalk. Smells nice, though.""",
                     n_uses=1,
+                    use_term=None,
                     depleted_msg="You used up the entire piece of chalk.",
                 ),
                 Item(
@@ -238,10 +241,12 @@ The chest is locked. You don't have the key.""",
                     "carrot",
                     15,
                     2,
+                    use_term="bite",
+                    use_term_is_countable=True,
                     use_msg="You took a bite of the carrot. Crunchy.",
                     depleted_msg="No more carrot bites left.",
                     item_desc="""
-A very long carrot. You reckon you could eat it in two bites.""",
+A very long carrot.""",
                 ),
                 Weapon(
                     "colossal sword",

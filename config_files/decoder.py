@@ -32,6 +32,8 @@ class GameStateDecoder(JSONDecoder):
                     obj["_item_desc"],
                     obj["_placement_desc"],
                     obj["_n_uses"],
+                    obj["_use_term"],
+                    obj["_use_term_is_countable"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
                 )
@@ -42,6 +44,8 @@ class GameStateDecoder(JSONDecoder):
                     obj["_item_desc"],
                     obj["_placement_desc"],
                     obj["_n_uses"],
+                    obj["_use_term"],
+                    obj["_use_term_is_countable"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
                 )
@@ -52,6 +56,8 @@ class GameStateDecoder(JSONDecoder):
                     obj["_item_desc"],
                     obj["_placement_desc"],
                     obj["_n_uses"],
+                    obj["_use_term"],
+                    obj["_use_term_is_countable"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
                 )
@@ -60,6 +66,8 @@ class GameStateDecoder(JSONDecoder):
                     obj["_name"],
                     obj["_heal_val"],
                     obj["_n_uses"],
+                    obj["_use_term"],
+                    obj["_use_term_is_countable"],
                     obj["_use_msg"],
                     obj["_depleted_msg"],
                     obj["_item_desc"],
