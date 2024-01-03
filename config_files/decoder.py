@@ -87,6 +87,7 @@ class GameStateDecoder(JSONDecoder):
                     obj["_next_room_name"],
                     obj["_req_item_names"],
                     obj["_no_req_item_msg"],
+                    obj["_unlock_msg"],
                 )
             case "Enemy":
                 return Enemy(

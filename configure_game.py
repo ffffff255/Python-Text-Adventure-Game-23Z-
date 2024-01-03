@@ -47,6 +47,8 @@ You return to the cold, dark dungeon cell.""",
             req_item_names=["cell door key"],
             no_req_item_msg="""
 The door is locked. You don't have a key.""",
+            unlock_msg="""
+You manage to get out of the cell."""
         )
     },
     {
@@ -104,9 +106,7 @@ A rather pretty, red apple. You're getting hungry...""",
 )
 corridor = Room(
     "corridor",
-    """
-You manage to get out of the cell.
-All you see is a long, dark corridor.""",
+    """All you see is a long, dark corridor.""",
     """
 The corridor is empty. It seems that there have been other cells
 on the left side of it, but they've completely collapsed
@@ -124,6 +124,8 @@ You return to the long corridor.""",
             no_req_item_msg="""
 The door leading forward is boarded up.
 You reckon you could get through, if only you had an axe...""",
+            unlock_msg="""
+You break some boards that were blocking your way through."""
         ),
         "left": Connection("crawling through the rubble"),
     },
@@ -174,9 +176,7 @@ He notices you, with malicious intent.
 )
 guard_room = Room(
     "guard room",
-    """
-You break some boards that were blocking your way through.
-You enter a large, mostly empty room with a bonfire in the middle.""",
+    """You enter a large, mostly empty room with a bonfire in the middle.""",
     """
 This seems to have been a guard room.
 Most of the furniture in here was tossed into the bonfire.

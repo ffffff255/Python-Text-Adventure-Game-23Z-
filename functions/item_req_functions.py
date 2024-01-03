@@ -3,7 +3,7 @@
 from copy import deepcopy
 import config_files.cfg as cfg
 from classes.fundamental_classes import MayRequireItems
-from classes.dungeon_content_classes import Interaction
+from classes.dungeon_content_classes import Interaction, Connection
 from classes.errors import MissingReqItemError
 
 
@@ -53,6 +53,8 @@ def unlock_if_locked(obj: MayRequireItems) -> str | None:
                         str_list.append(f"(Remaining uses: {item.n_uses})")
                     message = "\n".join(str_list)
                     message_list.append(message)
+        if isinstance(obj, Connection) and obj.unlock_msg is not None:
+            message_list.append(obj.unlock_msg)
         if not isinstance(obj, Interaction):
             obj.unlock()
     if message_list:

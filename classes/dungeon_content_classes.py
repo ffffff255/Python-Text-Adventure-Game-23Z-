@@ -106,16 +106,23 @@ class Connection(MayRequireItems):
         next_room_name: str,
         req_item_names: list[str] = None,
         no_req_item_msg: str | None = None,
+        unlock_msg: str | None = None,
     ) -> None:
         self._type = "Connection"
         self._next_room_name = next_room_name
         super().__init__(req_item_names, no_req_item_msg)
+        self._unlock_msg = unlock_msg
         return
 
     @property
     def next_room_name(self) -> str:
         """Name of the room the connection leads to."""
         return self._next_room_name
+
+    @property
+    def unlock_msg(self) -> str:
+        """Message printed when the connection is unlocked."""
+        return self._unlock_msg
 
 
 class Room(NamedObject):

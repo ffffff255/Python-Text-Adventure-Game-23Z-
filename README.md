@@ -40,6 +40,7 @@
   HP określa ile obrażeń może otrzymać gracz, zanim umrze.  
   Można je odzyskać przedmiotami leczącymi.  
   ATK określa ile obrażeń zadaje atak gracza.  
+  Ujemne obrażenia *nie* leczą, są traktowane jako 0 obrażeń.
   Wartość None natychmiastowo zabija wroga, niezależnie od jego zdrowia czy obrony.  
   DEF redukuje otrzymywane obrażenia o swoją wartość.  
   Wartość None sprawia, że gracz jest niewrażliwy na obrażenia, niezależnie od ATK wroga.  
@@ -52,7 +53,9 @@
   Różnica między tą klasą, a klasą Container polega na tym, że Interaction może opisywać obiekty, z którymi wchodzi się w dowolny (wyjaśniony graczowi poprzez *interact_msg*) sort interakcji (po wprowadzeniu komendy z ogólnikową nazwą "interact"), a nie koniecznie przeszukiwanie (komenda "search"). Dodatkowo, Container można przeszukać raz, zaś z Interaction można skorzystać n razy, bądź też nieskończoną ilość razy, i za każdym razem wymagane są potrzebne przedmioty (interakcja nie może zostać odblokowana).  
   Przykładowym Interaction może być dźwignia, oderwanie nogi od stołu, czy nawet handel z nie-wrogą postacią.  
   - **Connection(MayRequireItems)** - obiekt służący jako połączenie między dwoma pomieszczeniami.  
-  Zapisuje nazwę pomieszczenia, do którego prowadzi.  
+  Zapisuje nazwę pomieszczenia, do którego prowadzi oraz, jeśli wymaga przedmiotów, może zawierać komunikat opisujący odblokowanie drogi.  
+  W przypadku, gdy pewne pomieszczenie ma kilka połączeń, które do niego prowadzą, pozwala to na wyświetlenie różnych komunikatów zależnie od  
+  użytego przez gracza połączenia.  
   Przykładowym Connection mogą być drzwi do nast. pomieszczenia bądź też szeroko pojęte pójście w danym kierunku.  
   - **Room(NamedObject)** - obiekt opisujący daną lokalizację w świecie gry.  
   Należy zapewnić adekwatne opisy pierwszego wejścia, rozejrzenia się i powrotu do lokalizacji, a także połączenia z innymi pomieszczeniami. Może zawierać pojemniki, interakcje, luźno leżące przedmioty (tj. niebędące zawartością innych obiektów) i przeciwników.  
