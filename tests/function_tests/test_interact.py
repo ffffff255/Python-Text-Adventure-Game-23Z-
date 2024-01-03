@@ -1,4 +1,4 @@
-"""Tests for interact functions."""
+"""Tests for "interact" functions."""
 
 import builtins
 from pytest import raises

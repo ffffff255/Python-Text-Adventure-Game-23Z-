@@ -1,2 +1,4 @@
-- create function tests with monkeypatched input
+- create function tests (with monkeypatched input)
+    - update older tests, especially class tests, to test new features
 - make sure the documentation is right
+    - update it so that it includes new features

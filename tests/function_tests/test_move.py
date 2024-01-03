@@ -1,4 +1,4 @@
-"""Tests for the move functions."""
+"""Tests for "move" functions."""
 
 import builtins
 from pytest import raises

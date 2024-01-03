@@ -1,4 +1,4 @@
-"""Tests for equip/unequip functions."""
+"""Tests for "equip"/"unequip" functions."""
 
 import builtins
 from pytest import raises

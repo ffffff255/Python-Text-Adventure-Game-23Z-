@@ -56,6 +56,8 @@
   Zapisuje nazwę pomieszczenia, do którego prowadzi oraz, jeśli wymaga przedmiotów, może zawierać komunikat opisujący odblokowanie drogi.  
   W przypadku, gdy pewne pomieszczenie ma kilka połączeń, które do niego prowadzą, pozwala to na wyświetlenie różnych komunikatów zależnie od  
   użytego przez gracza połączenia.  
+  Warto zaznaczyć, że połączenie jest jednokierunkowe. Można to wykorzystać, tworząc opisy takie jak "drzwi się za Tobą zatrzaskują na amen", itp.  
+  Aby zapewnić graczowi możliwość powrotu po przejściu z pokoju A do B, należy w pokoju B stworzyć połączenie do A.  
   Przykładowym Connection mogą być drzwi do nast. pomieszczenia bądź też szeroko pojęte pójście w danym kierunku.  
   - **Room(NamedObject)** - obiekt opisujący daną lokalizację w świecie gry.  
   Należy zapewnić adekwatne opisy pierwszego wejścia, rozejrzenia się i powrotu do lokalizacji, a także połączenia z innymi pomieszczeniami. Może zawierać pojemniki, interakcje, luźno leżące przedmioty (tj. niebędące zawartością innych obiektów) i przeciwników.  
@@ -142,7 +144,7 @@ Myślę, że gra dalej ma potencjał rozszerzenia o większą ilość funkcjonal
 Przykładowe możliwe rozszerzenia funkcjonalności:  
   - "stackowanie" przedmiotów w ekwipunku gracza (lista potrafi zrobić się długa, choć można zapobiec temu wprowadzając ograniczone użycia przedmiotów)  
   - pokazywanie "kosztu" interakcji z obiektem typu MayRequireItems + potwierdzanie chęci wykonania akcji przez gracza z tą świadomością  
-  - system "waluty" (np. złota) i "kupowania" przedmiotów  
+  - system "waluty" (np. złota) i "kupowania" przedmiotów (najpewniej wymagałby wprowadzenia albo stackowania wszystkich przedmiotów, albo stworzenia oddzielnej klasy na przechowywanie waluty)
   - zmodyfikowanie funkcji wyświetlających opisy tak, by zawsze miały odpowiednie odstępy  
 
 Podejrzewam, że dobre ustalenie struktury projektu na samym początku mogło było ułatwić i przyspieszyć pracę nad nim (przynajmniej redukując ilość reworków danych klas/funkcji oraz scrollowania, by znaleźć szukaną funkcję), stąd projekt z pewnością nauczył mnie wartości dobrej organizacji pracy.  
