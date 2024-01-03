@@ -56,6 +56,7 @@ def move() -> str | Exception:
     str_list = []
     unlock_msg = unlock_if_locked(connection)
     if unlock_msg is not None:
+        print(unlock_msg)
         str_list.append(unlock_msg)
     cfg.current_room.mark_as_explored()
     str_list.append(move_to_room(connection.next_room_name))
