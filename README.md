@@ -70,11 +70,12 @@ Projektem jest tekstowa gra przygodowa, ze światem konfigurowalnym z pliku JSON
   - **Item(*NamedObject, MayHaveLimitedUses*)** - obiekt, który może zostać dołączony do ekwipunku gracza.  
   Można podać opis przedmiotu wyświetlany przy komendach "pick up" i "inspect" oraz opis położenia przedmiotu w pomieszczeniu wyświetlany przy "look around" (jeśli znajduje się luźno w danym pomieszczeniu), a także własny komunikat skorzystania z przedmiotu.  
   Item może mieć ograniczoną ilość użyć - traci je w momencie akcji, do której jest wymagany.  
+  Gra pozwala na modyfikację nazwy ilości użyć - można je opisać jako amunicję, ładunki (można ustalić, czy wyraz jest policzalny, czy niepoliczalny), czy nawet podać samą liczbę bez elaboracji, lub ogólnie ukryć przed graczem informację o ilości użyć ustawiając wartość None. W podobny sposób ukryć można komunikaty o użyciu czy wyczerpaniu przedmiotu.  
   Item nie musi być fizycznym przedmiotem widocznym dla gracza - danie przedmiotowi nazwy zaczynającej się od '_' ukrywa go w ekwipunku postaci. Jest to przydatne, gdy chcemy skrycie zapisać to, że gracz wykonał daną akcję (np. nagrodą interakcji z dźwignią może być przedmiot "_lever pulled").  
   Przykładowym Itemem może być klucz, bądź karteczka z informacją, którą gracz może przeczytać przy podniesieniu/inspekcji.  
   - **Weapon(*Item*)** - przedmiot, który może zostać użyty jako broń.  
   Należy podać wartość ataku broni, która jest używana zamiast domyślnej wartości ataku gracza, gdy ten trzyma broń.  
-  Broń może mieć ograniczoną wytrzymałość (ilość użyć), którą traci w momencie atakowania wroga (bądź użycia jej do innej akcji).  
+  Broń może mieć ograniczoną wytrzymałość (ilość użyć), którą traci w momencie atakowania wroga (bądź użycia jej do innej akcji). Rzecz jasna tak jak w przypadku Itemu można tę wartość opisać własnymi słowami.  
   Przykładową bronią jest cokolwiek, co może wyrządzić krzywdę, ale bronią może być też coś z mniejszym ATK od gracza, np. zabawkowy miecz.  
   - **Armour(*Item*)** - przedmiot, który może zostać użyty do obrony.  
   Należy podać wartość obrony, która jest używana zamiast domyślnej wartości obrony gracza, gdy ten nosi zbroję.  
