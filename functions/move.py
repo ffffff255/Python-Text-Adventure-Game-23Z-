@@ -22,7 +22,7 @@ def get_move_input() -> Connection:
 def move_to_room(room_name: str) -> str:
     """Set the current room to the room with the given name.
 
-    Print (and return) the new room's entry message.
+    Print and return the new room's entry message.
     End the game if the new room is the exit room.
     Initiate combat if there are enemies in the new room.
     """
@@ -45,7 +45,8 @@ def move() -> str | Exception:
     Set the current room to the chosen connection's next room,
     if the player has the required item or the connection is unlocked.
     Print and return an exception object if an exception occurs.
-    Otherwise, return message summarising what occured during the movement.
+    Otherwise, print and return a message
+    describing the player's movement.
     """
     try:
         connection = get_move_input()
@@ -55,7 +56,10 @@ def move() -> str | Exception:
         return e
     str_list = []
     unlock_msg = unlock_if_locked(connection)
-    if unlock_msg is not None:
+    if unlock_msg is None:
+        print()
+        str_list.append("")
+    else:
         print(unlock_msg)
         str_list.append(unlock_msg)
     cfg.current_room.mark_as_explored()

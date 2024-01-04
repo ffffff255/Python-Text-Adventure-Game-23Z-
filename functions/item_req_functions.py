@@ -35,8 +35,12 @@ def unlock_if_locked(obj: MayRequireItems) -> str | None:
     """Unlock a MayRequireItems object if it's locked.
 
     Use consumable required items,
-    return and print messages signaling their usage.
-    Return None if no items were visibly used.
+    return messages signaling their usage.
+    If the object is a Connection,
+    also return its unlock message.
+    Return None if no items were visibly used
+    or if the object wasn't locked.
+    Doesn't unlock Interaction objects.
     """
     message_list = []
     if obj.is_locked:

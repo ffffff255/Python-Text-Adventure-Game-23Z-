@@ -32,15 +32,14 @@ import config_files.cfg as cfg
 
 dungeon_cell = Room(
     "dungeon cell",
-    """
-You wake up in a cold, dark room. A thin beam of moonlight shines through
-a tiny, barred window, giving you just enough light to see anything.""",
+    """You wake up in a cold, dark room.
+A thin beam of moonlight shines through a tiny, barred window,
+giving you just enough light to see anything.""",
     """
 The room is most likely a dungeon cell. There is:
 a [bed], which you woke up on,
 and a rusty, metal [door] in front of you.""",
-    """
-You return to the cold, dark dungeon cell.""",
+    """You return to the cold, dark dungeon cell.""",
     {
         "door": Connection(
             "corridor",
@@ -114,8 +113,7 @@ on the left side of it, but they've completely collapsed
 and the rubble seems impossible to clear.
 The corridor leads into two directions: [forward] and [right].
 You may also go back into your cell, through the [door].""",
-    """
-You return to the long corridor.""",
+    """You return to the long corridor.""",
     {
         "door": Connection("dungeon cell"),
         "right": Connection("armoury"),
@@ -133,15 +131,13 @@ You break some boards that were blocking your way through."""
 )
 armoury = Room(
     "armoury",
-    """
-You enter a room with mostly empty armour stands and weapon racks.""",
+    """You enter a room with mostly empty armour stands and weapon racks.""",
     """
 The room is an armoury of sorts. It's in total disarray,
 as it seems to have been ravaged and looted.
 You could search the dead [goblin]'s body.
 There are no [door]s except the one through which you came in here.""",
-    """
-You return to the armoury.
+    """You return to the armoury.
 The goblin's corpse is rotting on the ground.""",
     {"door": Connection("corridor")},
     containers={
@@ -178,16 +174,14 @@ He notices you, with malicious intent.
 guard_room = Room(
     "guard room",
     """You enter a large, mostly empty room with a bonfire in the middle.""",
-    """
-This seems to have been a guard room.
+    """This seems to have been a guard room.
 Most of the furniture in here was tossed into the bonfire.
 There is a [chest] in the corner,
 some weird [scrawlings] on one of the walls,
 and a huge, heavy, [metal door].
 Freshly killed orc [bodies] lie on the ground.
 You can also return to the [corridor].""",
-    """
-You return to the warm guard room.""",
+    """You return to the warm guard room.""",
     {
         "corridor": Connection("corridor"),
         "metal door": Connection(
@@ -289,8 +283,7 @@ They don't seem very friendly.
 )
 exit_room = ExitRoom(
     "emergency exit",
-    """
-You notice that a colourful light starts to shine above the metal doorway.
+    """You notice a colourful light, shining above the metal doorway.
 Magical glyphs spark to life and form a chain of letters...
 "E M E R G E N C Y  E X I T".
 You push the door open and feel the breeze of the sea.
@@ -301,8 +294,7 @@ The game is now over.
 )
 secret_room = ExitRoom(
     "crawling through the rubble",
-    """
-Despite everything, you attempt to go left, through the pile of rubble.
+    """Despite everything, you attempt to go left, through the pile of rubble.
 It takes you a while, but, out of pure desperation, you manage to find
 the necessary strength and ultimately prevail in this impossible task.
 One of the rooms in the collapsed part of the dungeon has a huge hole,
