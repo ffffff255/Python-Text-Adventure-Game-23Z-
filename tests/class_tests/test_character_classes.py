@@ -152,11 +152,11 @@ def test_player_health() -> None:
 
 def test_armour_damage() -> None:
     player = Player(
-        42,
-        44,
-        3,
-        7,
-        [
+        hp=42,
+        max_hp=44,
+        unarmed_atk=3,
+        unarmoured_def=7,
+        inv=[
             Armour(
                 "crystal armour",
                 None,

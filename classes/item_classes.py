@@ -244,7 +244,7 @@ class Weapon(Item):
 
         None value hides the message from the player.
         """
-        if self._n_uses is None:
+        if not self.has_limited_uses:
             return None
         DEFAULT_USE_MSG = f"Your {self._name} lost 1 {self._use_term}."
         self._n_uses -= 1
@@ -346,6 +346,8 @@ class Armour(Item):
             depleted_msg,
         )
         self._type = "Armour"
+        #  written twice so that the type is at the top
+        #  and doesn't get overwritten by the Item type
         return
 
     @property
@@ -361,7 +363,7 @@ class Armour(Item):
 
         None value hides the message from the player.
         """
-        if self._n_uses is None:
+        if not self.has_limited_uses:
             return None
         self._n_uses -= 1
         DEFAULT_USE_MSG = f"Your {self._name} lost 1 {self._use_term}."
@@ -463,6 +465,8 @@ class HealingItem(Item):
             depleted_msg,
         )
         self._type = "HealingItem"
+        #  written twice so that the type is at the top
+        #  and doesn't get overwritten by the Item type
         return
 
     @property

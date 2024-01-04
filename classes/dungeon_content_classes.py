@@ -118,7 +118,8 @@ class Interaction(MayRequireItems, MayHaveLimitedUses):
 
     def use(self) -> str:
         """Reduce remaining uses by 1 and return a use message."""
-        self._n_uses -= 1
+        if self.has_limited_uses:
+            self._n_uses -= 1
         return self._interact_msg
 
 

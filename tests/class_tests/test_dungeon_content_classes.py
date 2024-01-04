@@ -46,7 +46,7 @@ def test_interaction() -> None:
     interaction = Interaction(
         [Item("_lever_pulled", n_uses=1)],
         "\nYou pulled the lever.",
-        "\nThe lever is already pulled.",
+        "",
     )
     assert interaction.is_depleted is False
 
@@ -54,6 +54,19 @@ def test_interaction() -> None:
     expected_msg = "\nYou pulled the lever."
     assert interaction.n_uses == 0
     assert interaction.is_depleted is True
+    assert message == expected_msg
+
+    interaction = Interaction(
+        [], "\nYou pushed the button.",
+        "",
+        n_uses=None
+    )
+    assert interaction.is_depleted is False
+
+    message = interaction.use()
+    expected_msg = "\nYou pushed the button."
+    assert interaction.n_uses is None
+    assert interaction.is_depleted is False
     assert message == expected_msg
     return
 
