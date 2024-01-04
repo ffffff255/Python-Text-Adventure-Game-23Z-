@@ -13,7 +13,7 @@ def get_move_input() -> Connection:
     Raise InvalidDirectionError if the input doesn't match
     the current room's connection names.
     """
-    direction = input("Where would you like to go?\n")
+    direction = input("Where would you like to go?\n").strip()
     if direction not in cfg.current_room.connection_names:
         raise InvalidDirectionError
     return cfg.current_room.connections[direction]

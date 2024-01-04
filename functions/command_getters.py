@@ -22,7 +22,7 @@ def get_player_command() -> str:
     in the game's set of out-of-combat commands.
     Called outside of combat, while the game is on.
     """
-    player_command = input("\nWhat do you do?\n")
+    player_command = input("\nWhat do you do?\n").strip()
     if player_command not in COMMANDS:
         raise InvalidCommandError
     return player_command
@@ -35,7 +35,7 @@ def get_combat_command() -> str:
     in the game's set of combat commands.
     Called during combat.
     """
-    combat_command = input("\nYour turn, what do you do?\n")
+    combat_command = input("\nYour turn, what do you do?\n").strip()
     if combat_command not in COMBAT_COMMANDS:
         raise InvalidCommandError
     return combat_command

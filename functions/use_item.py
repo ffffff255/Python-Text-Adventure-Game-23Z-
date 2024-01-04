@@ -23,7 +23,7 @@ def get_use_item_input() -> HealingItem:
     """
     if not cfg.player.inv:
         raise EmptyInventoryError
-    item_name = input("Which item would you like to use?\n")
+    item_name = input("Which item would you like to use?\n").strip()
     if item_name not in cfg.player.inv_item_names:
         raise InvalidInvItemError
     item = cfg.player.get_inv_item(item_name)

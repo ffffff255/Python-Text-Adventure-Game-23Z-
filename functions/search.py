@@ -14,7 +14,7 @@ def get_search_input() -> Container:
     Raise EmptyContainerError if the chosen container
     is empty.
     """
-    container_name = input("What would you like to search?\n")
+    container_name = input("What would you like to search?\n").strip()
     if container_name not in cfg.current_room.container_names:
         raise InvalidContainerError
     container = cfg.current_room.containers[container_name]

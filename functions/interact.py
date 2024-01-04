@@ -18,7 +18,7 @@ def get_interact_input() -> Interaction:
     Raise DepletedInteractionError if the chosen interaction
     is depleted.
     """
-    interaction_name = input("What would you like to interact with?\n")
+    interaction_name = input("What would you like to interact with?\n").strip()
     if interaction_name not in cfg.current_room.interaction_names:
         raise InvalidInteractionError
     interaction = cfg.current_room.interactions[interaction_name]

@@ -26,7 +26,7 @@ def get_inspect_input() -> str:
     """
     if not cfg.player.inv:
         raise EmptyInventoryError
-    item_name = input("Which item would you like to inspect?\n")
+    item_name = input("Which item would you like to inspect?\n").strip()
     if item_name not in cfg.player.inv_item_names:
         raise InvalidInvItemError
     item = cfg.player.get_inv_item(item_name)

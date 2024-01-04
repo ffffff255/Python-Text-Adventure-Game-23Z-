@@ -37,7 +37,7 @@ def check_save_file() -> None:
         try:
             getting_input = True
             while getting_input:
-                match input("Load saved game? [Y/N]: "):
+                match input("Load saved game? [Y/N]: ").strip():
                     case "Y" | "y":
                         start_game(new_game=False)
                         getting_input = False

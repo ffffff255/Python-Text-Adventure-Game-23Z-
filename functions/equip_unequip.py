@@ -21,7 +21,7 @@ def get_equip_input() -> tuple[Item, int]:
     """
     if not cfg.player.inv:
         raise EmptyInventoryError
-    item_name = input("Which item would you like to equip?\n")
+    item_name = input("Which item would you like to equip?\n").strip()
     if item_name not in cfg.player.inv_item_names:
         raise InvalidInvItemError
     item, item_index = cfg.player.get_inv_item(item_name, True)
@@ -71,7 +71,7 @@ def get_unequip_input() -> str:
     Raise InvalidUnequipInputError if the inputted type
     is neither "weapon" nor "armour".
     """
-    item_type = input("Unequip weapon or armour?\n")
+    item_type = input("Unequip weapon or armour?\n").strip()
     if item_type not in {"weapon", "armour"}:
         raise InvalidUnequipInputError
     return item_type

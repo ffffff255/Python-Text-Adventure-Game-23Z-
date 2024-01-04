@@ -90,7 +90,7 @@ def get_attack_input() -> str:
     Raise InvalidEnemyError if the enemy name
     doesn't match the current room's enemy names.
     """
-    enemy_name = input("Which enemy would you like to attack?\n")
+    enemy_name = input("Which enemy would you like to attack?\n").strip()
     if enemy_name not in cfg.current_room.enemy_names:
         raise InvalidEnemyError
     return enemy_name

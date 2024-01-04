@@ -11,7 +11,7 @@ def get_pick_up_input() -> Item:
     Raise InvalidLooseItemError if the inputted name
     doesn't match the current room's item names.
     """
-    item_name = input("Which item would you like to pick up?\n")
+    item_name = input("Which item would you like to pick up?\n").strip()
     if item_name not in cfg.current_room.item_names:
         raise InvalidLooseItemError
     return cfg.current_room.items[item_name]

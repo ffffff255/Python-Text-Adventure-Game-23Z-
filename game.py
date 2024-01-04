@@ -28,7 +28,7 @@ def main() -> None:
     if cfg.player.is_alive:
         getting_input = True
         while getting_input:
-            match input("Save game state? [Y/N]: "):
+            match input("Save game state? [Y/N]: ").strip():
                 case "Y" | "y":
                     save_game()
                     getting_input = False

@@ -14,8 +14,8 @@ In the game_config dictionary:
       in this file and write the key/value pairs with the following format:
       {room.name: room, ...}
       Make sure that the "start room name" key's value is also a .name
-      of one of the rooms.
- """
+      of the game's intended first room.
+"""
 
 from json import dump
 from classes.character_classes import Enemy, Player
