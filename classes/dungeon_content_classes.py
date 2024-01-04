@@ -13,6 +13,22 @@ class Container(NamedObject, MayRequireItems):
     """Object that contains items and can be searched by the player.
 
     Searching it moves its contents to the player's inventory.
+
+    Args:
+        name: The container's name.
+        contents: List of items to be added to the player's inventory.
+            Gets emptied after the player successfully searches the container.
+        search_msg: Message describing the player's search of the container.
+            Defaults to an empty string, which causes the search_msg
+            property to return a default message consisting of the container's
+            name and a list of its non-hidden contents.
+        req_item_names: List of names of items required to open the container.
+            Defaults to an empty list. Gets emptied after unlocking the object.
+        no_req_item_msg: Message to be shown when the player tries to search
+            the container without the required items.
+            Defaults to an empty string, which means the default error message
+            of MissingReqItemError will be used instead
+            ("\\nYou don't have the required item!").
     """
 
     def __init__(
@@ -37,7 +53,7 @@ class Container(NamedObject, MayRequireItems):
 
     @property
     def search_msg(self) -> str:
-        """String printed when the player searches the object.
+        """String describing the player's search of the object.
 
         Doesn't show hidden items (items with names that start with _)
         """
@@ -64,7 +80,19 @@ class Container(NamedObject, MayRequireItems):
 class Interaction(MayRequireItems, MayHaveLimitedUses):
     """Object that can be interacted with to receive a reward.
 
-    Default n_uses is 1 (overrides MayHaveLimitedUses' default None).
+    Args:
+        reward: List of items given to the player upon successful interaction.
+            Doesn't get emptied.
+        interact_msg: String describing the player's interaction.
+        depleted_msg: String describing the object's lack of remaining uses.
+        req_item_names: List of names of items required to open the container.
+            Defaults to an empty list. Doesn't get emptied.
+        no_req_item_msg: Message to be shown when the player tries to interact
+            with the object without the required items.
+            Defaults to an empty string, which means the default error message
+            of MissingReqItemError will be used instead
+            ("\\nYou don't have the required item!").
+        n_uses: Number of remaining uses. None value means unlimited uses.
     """
 
     def __init__(
@@ -99,6 +127,18 @@ class Connection(MayRequireItems):
 
     Targeting it with the "move" command sets the current room
     to the connection's next room.
+
+    Args:
+        next_room_name: Name of the room the connection leads to.
+        req_item_names: List of names of items required to move
+            through the connection. Defaults to an empty list.
+            Gets emptied upon successful movement through it.
+        no_req_item_msg: Message to be shown when the player tries to move
+            through the connection without the required items.
+            Defaults to an empty string, which means the default error message
+            of MissingReqItemError will be used instead
+            ("\\nYou don't have the required item!").
+        unlock_msg: Message that describes the player unlocking the connection.
     """
 
     def __init__(
@@ -121,12 +161,33 @@ class Connection(MayRequireItems):
 
     @property
     def unlock_msg(self) -> str:
-        """Message printed when the connection is unlocked."""
+        """Message describing the player's unlocking of the connection."""
         return self._unlock_msg
 
 
 class Room(NamedObject):
-    """Class for dungeon rooms."""
+    """Class for dungeon rooms.
+
+    Args:
+        name: Name of the room.
+        introduction: Message describing the player's entry into the room
+            for the first time.
+        description: Room description, shown when the player uses the
+            "look around" command inside the room.
+        returnal: Message describing the player's returnal to the room.
+        connections: Connections leading to other rooms from this room.
+        containers: Containers inside this room. Defaults to an empty dict.
+        interactions: Interactions inside this room. Defaults to an empty dict.
+        items: Loose items inside this room. Defaults to an empty dict.
+        enemies: Enemies inside this room. Defaults to an empty dict.
+            If they exist, combat is initiated upon entry.
+        combat_msg: Message indicating the start of combat in the room.
+            Defaults to an empty string, which means the default combat message
+            will be printed instead ("\\nYou entered combat!).
+            None value hides the message from the player.
+        explored: Boolean noting if the room's already been explored
+            (set to True when the player leaves the room).
+    """
 
     def __init__(
         self,
@@ -158,7 +219,7 @@ class Room(NamedObject):
 
     @property
     def entry_msg(self) -> str:
-        """String printed when the player enters the room.
+        """String describing the player's entry into the room.
 
         Returns different values depending on whether the
         player has already been in the room and left it or not.
@@ -170,7 +231,7 @@ class Room(NamedObject):
 
     @property
     def combat_msg(self) -> str | None:
-        """String printed when the player enters combat in the room.
+        """String indicating the start of combat in the room.
 
         None value hides the message from the player.
         """
@@ -258,7 +319,13 @@ class Room(NamedObject):
 
 
 class ExitRoom(NamedObject):
-    """Class for rooms that serve as the end of the player's journey."""
+    """Class for rooms that serve as the end of the player's journey.
+
+    Args:
+        name: Name of the room.
+        end_msg: Message to be shown when the player enters this room
+            (ending of the game achieved by reaching this room).
+    """
 
     def __init__(self, name: str, end_msg: str) -> None:
         self._type = "ExitRoom"

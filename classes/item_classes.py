@@ -4,7 +4,39 @@ from .fundamental_classes import NamedObject, MayHaveLimitedUses
 
 
 class Item(NamedObject, MayHaveLimitedUses):
-    """Object that can be added to the player's inventory."""
+    """Object that can be added to the player's inventory.
+
+    Args:
+        name: Name of the item.
+        item_desc: Description of the item. Defaults to None, which means
+            the item has no description and inspecting it will
+            show the NoItemDescriptionError's error message
+            ("\\nNo description.").
+        placement_desc: Description of the item's loose placement in a room.
+            Defaults to None, which means the item isn't placed in a room.
+        n_uses: Amount of remaining uses of the item. Reduced by interacting
+            with a MayRequireItems object that requires this item.
+            None value means the item doesn't have limited uses.
+        use_term: Term used to describe the item's remaining uses.
+            Empty string causes the game to describe this information
+            with only the number of remaining uses.
+            None value causes this information to be hidden from the player.
+        use_term_is_countable: Boolean indicating if the item's
+            use term is countable. If true, causes the uses_str property
+            to add an 's' to the use term if the item
+            currently doesn't have a singular use.
+        use_msg: Message describing the item's usage.
+            Defaults to an empty string, which means the default use message
+            will be used instead (f"Used the {self._name}"),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player.
+        depleted_msg: Message describing the item's loss of all remaining uses.
+            Defaults to an empty string, which means the default message
+            will be used instead (f"No more {self.uses_str} left." or
+            f"You lost the {self._name}." if the use term is an empty string),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player.
+    """
 
     def __init__(
         self,
@@ -94,7 +126,7 @@ class Item(NamedObject, MayHaveLimitedUses):
 
     @property
     def depleted_msg(self) -> str | None:
-        """String printed when the item loses its last use.
+        """String describing the item's loss of its last use.
 
         None value hides the message from the player.
         Default message overridden by the Weapon and Armour subclasses.
@@ -133,7 +165,42 @@ class Item(NamedObject, MayHaveLimitedUses):
 
 
 class Weapon(Item):
-    """Item that can be equipped to increase attack power."""
+    """Item that can be equipped to increase attack power.
+
+    Args:
+        name: Name of the weapon.
+        atk: ATK of the weapon.
+            None value causes the weapon to insta-kill enemies.
+        item_desc: Description of the weapon. Defaults to None, which means
+            the weapon has no description and inspecting it will
+            show the NoItemDescriptionError's error message
+        placement_desc: Description of the weapon's loose placement in a room.
+            Defaults to None, which means the weapon isn't placed in a room.
+        n_uses: Amount of remaining uses of the weapon. Reduced by interacting
+            with a MayRequireItems object that requires this weapon
+            or attacking an enemy with this weapon.
+            None value means the weapon doesn't have limited uses.
+        use_term: Term used to describe the weapon's remaining uses.
+            None value causes this information to be hidden from the player.
+        use_term_is_countable: Boolean indicating if the weapon's
+            use term is countable. If true, causes the uses_str property
+            to add an 's' to the use term if the weapon
+            currently doesn't have a singular use.
+        use_msg: Message describing the weapon's usage.
+            Defaults to an empty string, which means the default
+            use message will be used instead
+            (f"Your {self._name} lost 1 {self._use_term}."),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player.
+        depleted_msg: Message describing the weapon's loss
+            of all remaining uses. Defaults to an empty string,
+            which means the default message will be used instead
+            (f"Your {self._name}'s broken." if the use term is "durability",
+            f"You lost the {self._name}." if the use term is an empty string,
+            f"No more {self.uses_str} left." for other use terms),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player.
+    """
 
     def __init__(
         self,
@@ -160,6 +227,8 @@ class Weapon(Item):
             depleted_msg,
         )
         self._type = "Weapon"
+        #  written twice so that the type is at the top
+        #  and doesn't get overwritten by the Item type
         return
 
     @property
@@ -191,7 +260,7 @@ class Weapon(Item):
 
         None value hides the message from the player.
         """
-        DEFAULT_DEPLETED_DURABILITY_MSG = "Your weapon's broken."
+        DEFAULT_DEPLETED_DURABILITY_MSG = f"Your {self._name}'s broken."
         if self._use_term == "":
             DEFAULT_DEPLETED_MSG = f"You lost the {self._name}."
         else:
@@ -216,7 +285,41 @@ class Weapon(Item):
 
 
 class Armour(Item):
-    """Item that can be equipped to increase defence."""
+    """Item that can be equipped to increase defence.
+
+    Args:
+        name: Name of the armour.
+        defence: DEF of the armour.
+            None value causes the player to become invincible.
+        item_desc: Description of the armour. Defaults to None, which means
+            the armour has no description and inspecting it will
+            show the NoItemDescriptionError's error message
+        placement_desc: Description of the armour's loose placement in a room.
+            Defaults to None, which means the armour isn't placed in a room.
+        n_uses: Amount of remaining uses of the armour. Reduced by interacting
+            with a MayRequireItems object that requires this armour
+            or getting attacked by an enemy.
+            None value means the armour doesn't have limited uses.
+        use_term: Term used to describe the armour's remaining uses.
+            None value causes this information to be hidden from the player.
+        use_term_is_countable: Boolean indicating if the armour's
+            use term is countable. If true, causes the uses_str property
+            to add an 's' to the use term if the armour
+            currently doesn't have a singular use.
+        use_msg: Message describing the armour's usage.
+            Defaults to an empty string, which means the default
+            use message will be used instead
+            (f"Your {self._name} lost 1 {self._use_term}."),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player.
+        depleted_msg: Message describing the armour's loss
+            of all remaining uses. Defaults to an empty string,
+            which means the default message will be used instead
+            (f"Your {self._name}'s broken." if the use term is "durability",
+            f"You lost the {self._name}." if the use term is an empty string,
+            f"No more {self.uses_str} left." for other use terms),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player."""
 
     def __init__(
         self,
@@ -274,7 +377,7 @@ class Armour(Item):
 
         None value hides the message from the player.
         """
-        DEFAULT_DEPLETED_DURABILITY_MSG = "Your armour's broken."
+        DEFAULT_DEPLETED_DURABILITY_MSG = f"Your {self._name}'s broken."
         if self._use_term == "":
             DEFAULT_DEPLETED_MSG = f"You lost the {self._name}."
         else:
@@ -301,7 +404,38 @@ class Armour(Item):
 class HealingItem(Item):
     """Item that can be used to restore HP.
 
-    Default n_uses is 1 (overrides Item's default None).
+    Args:
+        name: Name of the item.
+        heal_val: Healing value of the item.
+            None value heals the player to full HP.
+        n_uses: Amount of remaining uses of the item. Reduced by interacting
+            with a MayRequireItems object that requires this item.
+            None value means the item doesn't have limited uses.
+        use_term: Term used to describe the item's remaining uses.
+            Empty string causes the game to describe this information
+            with only the number of remaining uses.
+            None value causes this information to be hidden from the player.
+        use_term_is_countable: Boolean indicating if the item's
+            use term is countable. If true, causes the uses_str property
+            to add an 's' to the use term if the item
+            currently doesn't have a singular use.
+        use_msg: Message describing the item's usage.
+            Defaults to an empty string, which means the default use message
+            will be used instead (f"Used the {self._name}"),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player.
+        depleted_msg: Message describing the item's loss of all remaining uses.
+            Defaults to an empty string, which means the default message
+            will be used instead (f"No more {self.uses_str} left." or
+            f"You lost the {self._name}." if the use term is an empty string),
+            unless the use term is None (which hides the default message).
+            None value causes the message to be hidden from the player.
+        item_desc: Description of the item. Defaults to None, which means
+            the item has no description and inspecting it will
+            show the NoItemDescriptionError's error message
+            ("\\nNo description.").
+        placement_desc: Description of the item's loose placement in a room.
+            Defaults to None, which means the item isn't placed in a room.
     """
 
     def __init__(

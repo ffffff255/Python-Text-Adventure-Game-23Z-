@@ -24,7 +24,15 @@ def test_combat(monkeypatch) -> None:
         return "goblin"
 
     enemy1 = Enemy("goblin", hp=10, max_hp=10, atk=5, defence=2)
-    enemy2 = Enemy("rat", hp=1, max_hp=1, atk=1, defence=0)
+    enemy2 = Enemy(
+        "rat",
+        hp=1,
+        max_hp=1,
+        atk=1,
+        defence=0,
+        attack_msg="The rat bites you!",
+        death_msg="The rodent perished!",
+    )
     cfg.player = Player(
         hp=20,
         max_hp=20,
@@ -65,12 +73,12 @@ Enemies:
 
 The goblin took 7 damage!
 Your stick lost 1 durability.
-Your weapon's broken.
+Your stick's broken.
 The goblin attacks!
 You took 3 damage!
 Your magic armour lost 1 durability.
-Your armour's broken.
-The rat attacks!
+Your magic armour's broken.
+The rat bites you!
 You took 0 damage!
 
 COMBAT: ROUND 2
@@ -85,7 +93,7 @@ Enemies:
 
 The goblin took 4 damage!
 The goblin died!
-The rat attacks!
+The rat bites you!
 You took 0 damage!
 
 COMBAT: ROUND 3
@@ -98,7 +106,7 @@ Enemies:
 - rat (1/1 HP)
 
 The rat took 6 damage!
-The rat died!
+The rodent perished!
 
 You won!"""
     assert combat_log_str == expected_log
@@ -161,7 +169,13 @@ def test_attack(monkeypatch) -> None:
     def input_invincibro(*args) -> str:
         return "invincibro"
 
-    gun = Weapon("gun", None, n_uses=1)
+    gun = Weapon(
+        "gun",
+        None,
+        n_uses=1,
+        use_term="ammo",
+        depleted_msg="You ran out of ammo.",
+    )
     cfg.player = Player(unarmed_atk=1, inv=[gun], weapon_index=0)
     enemy1 = Enemy("invincibro", 100, 100, defence=None)
     enemy2 = Enemy("duelist", 42, 44, defence=2)
@@ -180,8 +194,8 @@ def test_attack(monkeypatch) -> None:
     monkeypatch.setattr(builtins, "input", input_invincibro)
     expected_msg = """
 The invincibro died!
-Your gun lost 1 durability.
-Your weapon's broken."""
+Your gun lost 1 ammo.
+You ran out of ammo."""
     message = attack()
     assert message == expected_msg
     assert gun.n_uses == 0

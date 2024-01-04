@@ -13,7 +13,23 @@ DEFAULT_ENEMY_DEF = 0
 
 
 class Enemy(NamedObject):
-    """Class for hostile NPCs."""
+    """Class for hostile NPCs.
+
+    Args:
+        name: Name of the enemy.
+        hp: Current HP of the enemy.
+        max_hp: Maximum HP of the enemy.
+        atk: ATK of the enemy. None value insta-kills the player,
+            unless their DEF is also None.
+        defence: DEF of the enemy. None value makes the enemy invulnerable,
+            unless the player's ATK is also None.
+        attack_msg: Message describing the enemy's attack.
+            Defaults to an empty string, which means the default message
+            will be used instead (f"The {self._name} attacks!")
+        death_msg: Message describing the enemy's death.
+            Defaults to an empty string, which means the default message
+            will be used instead (f"The {self._name} died!")
+    """
 
     def __init__(
         self,
@@ -22,6 +38,8 @@ class Enemy(NamedObject):
         max_hp: int = DEFAULT_ENEMY_HP,
         atk: int | None = DEFAULT_ENEMY_ATK,
         defence: int | None = DEFAULT_ENEMY_DEF,
+        attack_msg: str = "",
+        death_msg: str = "",
     ) -> None:
         self._type = "Enemy"
         super().__init__(name)
@@ -29,6 +47,8 @@ class Enemy(NamedObject):
         self._max_hp = max_hp
         self._atk = atk
         self._defence = defence
+        self._attack_msg = attack_msg
+        self._death_msg = death_msg
         return
 
     @property
@@ -48,6 +68,14 @@ class Enemy(NamedObject):
         """
         return self._atk
 
+    @property
+    def attack_msg(self) -> str:
+        """Message indicating the enemy's attack."""
+        DEFAULT_ATTACK_MSG = f"The {self._name} attacks!"
+        if self._attack_msg == "":
+            return DEFAULT_ATTACK_MSG
+        return self._attack_msg
+
     def take_dmg(self, dmg: int | None) -> str:
         """Reduce hp by damage (reduced by DEF).
 
@@ -59,14 +87,14 @@ class Enemy(NamedObject):
         """
         if dmg is None:
             self._hp = 0
-            return f"\nThe {self._name} died!"
+            return f"\n{self.death_msg}"
         if self._defence is None:
             return f"\nThe {self._name} is invulnerable!"
         dmg_taken = max(0, dmg - self._defence)
         str_list = [f"\nThe {self._name} took {dmg_taken} damage!"]
         self._hp -= dmg_taken
         if self.is_dead:
-            str_list.append(f"The {self._name} died!")
+            str_list.append(self.death_msg)
         message = "\n".join(str_list)
         return message
 
@@ -74,9 +102,31 @@ class Enemy(NamedObject):
     def is_dead(self) -> bool:
         return self._hp <= 0
 
+    @property
+    def death_msg(self) -> str:
+        """Message indicating the enemy's death."""
+        DEFAULT_DEATH_MSG = f"The {self._name} died!"
+        if self._death_msg == "":
+            return DEFAULT_DEATH_MSG
+        return self._death_msg
+
 
 class Player:
-    """Class used for the player character."""
+    """Class used for the player character.
+
+    Args:
+        hp: The player's current HP.
+        max_hp: The player's max HP.
+        unarmed_atk: The player's ATK when they're unarmed.
+            None value insta-kills the enemy.
+        unarmoured_def: The player's DEF when they're unarmoured.
+            None value makes the player invulnerable.
+        inv: The player's inventory.
+        weapon_index: Index of the player's weapon in the inventory.
+            None if the player is unarmed.
+        armour_index: Index of the player's armour in the inventory.
+            None if the player is unarmoured.
+    """
 
     def __init__(
         self,

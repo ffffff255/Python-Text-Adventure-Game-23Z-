@@ -12,7 +12,7 @@ In the game_config dictionary:
 - the "rooms" key's value is a dictionary containing the game's rooms
     - to ensure that all rooms have appropriate keys, create room variables
       in this file and write the key/value pairs with the following format:
-      {room.name: room,}
+      {room.name: room, ...}
       Make sure that the "start room name" key's value is also a .name
       of one of the rooms.
  """

@@ -104,6 +104,8 @@ class GameStateDecoder(JSONDecoder):
                     obj["_max_hp"],
                     obj["_atk"],
                     obj["_defence"],
+                    obj["_attack_msg"],
+                    obj["_death_msg"],
                 )
             case "Room":
                 return Room(

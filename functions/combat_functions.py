@@ -52,7 +52,7 @@ def combat() -> str:
                     player_turn = False
 
         for enemy in cfg.current_room.enemies.values():
-            attack_msg = f"The {enemy.name} attacks!"
+            attack_msg = enemy.attack_msg
             print(attack_msg)
             combat_log.append(attack_msg)
 

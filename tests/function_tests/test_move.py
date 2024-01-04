@@ -167,13 +167,13 @@ You entered another room."""
 
     monkeypatch.setattr(builtins, "input", input_door)
     message = move()
-    expected_msg = "You returned to the beginning."
+    expected_msg = "\nYou returned to the beginning."
     assert message == expected_msg
     assert cfg.current_room == room1
 
     monkeypatch.setattr(builtins, "input", input_door)
     message = move()
-    expected_msg = "You returned to the other room."
+    expected_msg = "\nYou returned to the other room."
     assert message == expected_msg
     assert cfg.current_room == room2
 

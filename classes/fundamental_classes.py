@@ -5,7 +5,11 @@ Unintended to be used directly in the game.
 
 
 class NamedObject:
-    """Object that has a name."""
+    """Object that has a name.
+
+    Args:
+        name: Name of the object.
+    """
 
     def __init__(self, name: str) -> None:
         self._name = name
@@ -17,7 +21,15 @@ class NamedObject:
 
 
 class MayHaveLimitedUses:
-    """Object that may have a limited amount of uses."""
+    """Object that may have a limited amount of uses.
+
+    Args:
+        n_uses: Amount of remaining uses. None value means unlimited uses.
+        depleted_msg: Message describing the object's depletion.
+            Defaults to an empty string, which means the default message
+            will be used instead ("No more uses left.").
+            None value hides the message from the player.
+    """
 
     def __init__(
         self, n_uses: int | None = None, depleted_msg: str | None = ""
@@ -32,6 +44,7 @@ class MayHaveLimitedUses:
 
     @property
     def n_uses(self) -> int | None:
+        """Amount of remaining uses. None value means unlimited uses."""
         return self._n_uses
 
     def use(self) -> None:
@@ -46,13 +59,17 @@ class MayHaveLimitedUses:
 
     @property
     def is_depleted(self) -> bool:
+        """Bool indicating if the object has remaining uses.
+
+        Always False for objects with unlimited uses.
+        """
         if self._n_uses is None:
             return False
         return self._n_uses < 1
 
     @property
     def depleted_msg(self) -> str | None:
-        """String printed when the object loses its last use.
+        """String describing the object's depletion.
 
         None value hides the message from the player.
         Default message overridden by subclasses.
@@ -64,7 +81,17 @@ class MayHaveLimitedUses:
 
 
 class MayRequireItems:
-    """Object that may require some items to open/interact with it."""
+    """Object that may require some items to interact with it.
+
+    Args:
+        req_item_name: List of items required to interact with the object.
+            Defaults to an empty list.
+        no_req_item_msg: Message to be shown when the player tries to interact
+            with the object without the required items.
+            Defaults to an empty string, which means the default error message
+            of MissingReqItemError will be used instead
+            ("\\nYou don't have the required item!").
+    """
 
     def __init__(
         self,
@@ -81,7 +108,7 @@ class MayRequireItems:
 
     @property
     def no_req_item_msg(self) -> str:
-        """String printed when the player doesn't have the req items."""
+        """String to be shown when the player doesn't have the req items."""
         return self._no_req_item_msg
 
     @property
@@ -91,7 +118,7 @@ class MayRequireItems:
     def unlock(self) -> None:
         """Remove item requirement.
 
-        Used when the player moves through/searches/interacts with the object
+        Used when the player moves through or searches the object
         with the required items.
         """
         self._req_item_names = []
