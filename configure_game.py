@@ -29,7 +29,8 @@ from classes.dungeon_content_classes import (
 from classes.item_classes import Weapon, Armour, HealingItem, Item
 import config_files.cfg as cfg
 
-
+# Create/modify your game's variables in this section:
+###############################################################################
 dungeon_cell = Room(
     "dungeon cell",
     """You wake up in a cold, dark room.
@@ -319,6 +320,7 @@ game_config = {
         secret_room.name: secret_room,
     },
 }
+###############################################################################
 
 
 def create_config_file(json_indent=None) -> None:
