@@ -175,7 +175,8 @@ He notices you, with malicious intent.
 guard_room = Room(
     "guard room",
     """You enter a large, mostly empty room with a bonfire in the middle.""",
-    """This seems to have been a guard room.
+    """
+This seems to have been a guard room.
 Most of the furniture in here was tossed into the bonfire.
 There is a [chest] in the corner,
 some weird [scrawlings] on one of the walls,
